@@ -69,7 +69,7 @@ and select the model:
 ```
 
 SigLIP is also available with `--model siglip`; the default checkpoint is
-`google/siglip-base-patch16-224`. Install `transformers` first if Kaggle does
+`google/siglip2-base-patch16-224`. Install `transformers` first if Kaggle does
 not already provide it. SigLIP checkpoints can return a different vector
 dimension; the script records the actual dimension in its log. Keep vectors
 from different model spaces in separate JSONs and compare retrieval results
