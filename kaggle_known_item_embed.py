@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
         "--model", choices=("dfn5b", "pe_core", "siglip"), default="dfn5b"
     )
     parser.add_argument("--pe-config", default="PE-Core-B16-224")
-    parser.add_argument("--siglip-model", default="google/siglip-base-patch16-224")
+    parser.add_argument("--siglip-model", default="google/siglip2-base-patch16-224")
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--skip-missing", action="store_true")
@@ -263,6 +263,8 @@ def write_json(records, model, preprocess, args):
                     images = images.to("cuda", non_blocking=True)
                     with torch.autocast("cuda", dtype=torch.float16):
                         features = model(images)
+                    if hasattr(features, "pooler_output"):
+                        features = features.pooler_output
                     if isinstance(features, (tuple, list)):
                         features = features[0]
                     features = F.normalize(features.float(), p=2, dim=-1)
