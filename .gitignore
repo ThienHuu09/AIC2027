@@ -10,6 +10,7 @@ qdrant-x86_64-pc-windows-msvc/
 _thumb_cache/
 VideoWavelet/
 search_db/
+eval_logs/
 siglip-pe-coreembed/
 mongodb_data/
 mongodb-win32*/
