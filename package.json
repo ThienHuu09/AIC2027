@@ -1,0 +1,13 @@
+{
+  "name": "n0n-l1ners-search-suite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "E2E Elasticsearch + Hybrid FAISS/TRAKE backend & Dark Console UI test suite",
+  "scripts": {
+    "test": "node --test tests/es_backend.test.mjs",
+    "es:health": "node -e \"fetch('http://127.0.0.1:9200/_cluster/health').then(r=>r.json()).then(d=>console.log(JSON.stringify(d,null,2)))\"",
+    "sync:es": "\"C:\\Users\\XPS 15 9570\\AppData\\Local\\Programs\\Python\\Python311\\python.exe\" ingest_embeddings_db.py --sync-external-only",
+    "start": "\"C:\\Users\\XPS 15 9570\\AppData\\Local\\Programs\\Python\\Python311\\python.exe\" servermoi.py"
+  }
+}

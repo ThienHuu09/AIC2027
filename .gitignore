@@ -12,6 +12,8 @@ VideoWavelet/
 search_db/
 mongodb_data/
 mongodb-win32*/
+elasticsearch*/
+node_modules/
 *.pkl
 *.faiss
 *.index

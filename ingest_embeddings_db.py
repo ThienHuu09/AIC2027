@@ -482,7 +482,7 @@ def sync_to_elasticsearch(sqlite_path: Path, es_host: str) -> bool:
     if kf_rows:
         if es.indices.exists(index="aic_keyframes"):
             es.indices.delete(index="aic_keyframes")
-        es.indices.create(index="aic_keyframes", body=kf_map)
+        es.indices.create(index="aic_keyframes", settings=es_settings["settings"], mappings=kf_map["mappings"])
         bulk(
             es,
             (
@@ -504,11 +504,12 @@ def sync_to_elasticsearch(sqlite_path: Path, es_host: str) -> bool:
             chunk_size=5000,
             raise_on_error=False,
         )
+        es.indices.refresh(index="aic_keyframes")
 
     if asr_rows:
         if es.indices.exists(index="aic_asr"):
             es.indices.delete(index="aic_asr")
-        es.indices.create(index="aic_asr", body=asr_map)
+        es.indices.create(index="aic_asr", settings=es_settings["settings"], mappings=asr_map["mappings"])
         bulk(
             es,
             (
@@ -530,6 +531,7 @@ def sync_to_elasticsearch(sqlite_path: Path, es_host: str) -> bool:
             chunk_size=5000,
             raise_on_error=False,
         )
+        es.indices.refresh(index="aic_asr")
 
     print(f"[Elasticsearch] Synced {len(kf_rows):,} keyframes & {len(asr_rows):,} ASR docs in {time.time() - t0:.1f}s")
     return True
@@ -565,8 +567,15 @@ def main() -> None:
     if args.sync_external_only:
         if not sqlite_path.is_file():
             raise FileNotFoundError(f"No metadata.sqlite found at {sqlite_path}")
-        sync_to_mongodb(sqlite_path, args.mongo_uri, args.mongo_db)
-        sync_to_elasticsearch(sqlite_path, args.es_host)
+        mongo_ok = sync_to_mongodb(sqlite_path, args.mongo_uri, args.mongo_db)
+        es_ok = sync_to_elasticsearch(sqlite_path, args.es_host)
+        manifest_path = db_dir / "db_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+        manifest["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        manifest["mongodb_synced"] = mongo_ok
+        manifest["elasticsearch_synced"] = es_ok
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        print("[DONE] External sync manifest:", json.dumps(manifest, indent=2))
         return
 
     path_to_sha = load_cached_hashes(args.hash_pkl)

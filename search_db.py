@@ -879,11 +879,8 @@ class HybridSearchStore:
                         if prefixes
                         else None
                     )
-                    body = {
-                        "size": top_k,
-                        "query": {"bool": {"must": must, **({"filter": flt} if flt else {})}},
-                    }
-                    resp = self.es_client.search(index=es_idx, body=body)
+                    query_dsl = {"bool": {"must": must, **({"filter": flt} if flt else {})}}
+                    resp = self.es_client.search(index=es_idx, size=top_k, query=query_dsl)
                     return [
                         {**h["_source"], "score": round(float(h["_score"]), 4)}
                         for h in resp["hits"]["hits"]

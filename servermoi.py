@@ -416,7 +416,8 @@ def reload_index(x_admin_token: Optional[str] = Header(default=None)):
         raise HTTPException(status_code=403, detail="Invalid admin token.")
     STORE._connect_external_backends()
     summary = STORE.load()
-    ENCODERS.warmup_for_store(STORE)
+    if os.environ.get("SKIP_MODEL_WARMUP", "0") != "1":
+        ENCODERS.warmup_for_store(STORE)
     QUERY_VECTOR_CACHE.clear()
     return {"status": "success", **summary}
 
