@@ -490,6 +490,17 @@
                     <label>Span(s):
                         <input type="number" id="maxSpanInput" value="300" min="10" max="3600" step="30" />
                     </label>
+                    <label title="Gộp các frame/TVC quảng cáo trùng hệt nhau giữa nhiều tập video (cos ≥ 0.965) để không bị lấp đầy kết quả">
+                        <input type="checkbox" id="dedupCheckbox" checked style="width:14px;height:14px;cursor:pointer;" /> Lọc TVC/trùng
+                    </label>
+                    <label title="Giới hạn số frame tối đa trên mỗi video">Max/vid:
+                        <select id="maxPerVideoSelect">
+                            <option value="0" selected>∞</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </label>
                     <span class="engine-badge" id="backendEngineBadge">DB: connecting...</span>
                 </div>
 
@@ -722,6 +733,8 @@
         let dresCurrentTaskMaxDurationSec = null;
 
         function getFusionParams() {
+            const dedupEl = document.getElementById('dedupCheckbox');
+            const maxVidEl = document.getElementById('maxPerVideoSelect');
             return {
                 fusion_method: fusionMethodSelect.value || 'minmax',
                 w_pe: parseFloat(wPeInput.value) || 0.70,
@@ -729,6 +742,8 @@
                 agg: trakeAggSelect.value || 'mean',
                 lambda_span: parseFloat(lambdaSpanInput.value) || 0.003,
                 max_span: parseFloat(maxSpanInput.value) || 300.0,
+                dedup: (dedupEl && dedupEl.checked) ? 0.965 : 0.0,
+                max_per_video: maxVidEl ? (parseInt(maxVidEl.value, 10) || 0) : 0,
             };
         }
 
@@ -960,6 +975,8 @@
                     video_filter: getVideoFilter(),
                     fusion_method: fp.fusion_method,
                     w_pe: fp.w_pe,
+                    dedup: fp.dedup,
+                    max_per_video: fp.max_per_video,
                 };
                 const res  = await fetch(`${API_BASE}/api/search/rocchio`, {
                     method: 'POST',
@@ -1171,11 +1188,15 @@
             const videoUrl = `${API_BASE}/api/video?video_name=${encodeURIComponent(item.video_name)}`;
             const targetSeconds = Number(item.pts_time) || 0;
             const doSeek = () => {
-                try { detailVideo.currentTime = targetSeconds; detailVideo.muted = false; detailVideo.play().catch(() => {}); } catch {}
+                try {
+                    detailVideo.pause();
+                    detailVideo.currentTime = targetSeconds;
+                } catch {}
             };
-            if ((detailVideoSource.getAttribute('src') || '').includes(encodeURIComponent(item.video_name))) {
+            if (detailVideo.dataset.videoName === item.video_name) {
                 doSeek();
             } else {
+                detailVideo.dataset.videoName = item.video_name;
                 detailVideoSource.src = videoUrl;
                 detailVideo.load();
                 detailVideo.onloadedmetadata = doSeek;
@@ -1194,7 +1215,8 @@
                         const getNum = p => parseInt(getFilename(p).split('.')[0], 10) || 0;
                         return getNum(a.image_path) - getNum(b.image_path);
                     });
-                    const cleanCenter = String(frameId).replace(/^0+/, '');
+                    const centerNum = parseInt(String(frameId).replace(/\D+/g, ''), 10);
+                    let centerImgEl = null;
 
                     const fragment = document.createDocumentFragment();
                     sorted.forEach(tItem => {
@@ -1202,13 +1224,15 @@
                         const tImgUrl  = `${API_BASE}/api/image?path=${encodeURIComponent(tItem.image_path)}&w=240`;
                         const tFullUrl = `${API_BASE}/api/image?path=${encodeURIComponent(tItem.image_path)}`;
                         img.src      = tImgUrl;
-                        img.loading  = 'lazy';
+                        img.loading  = 'eager';
                         img.decoding = 'async';
                         img.style.cssText = 'height:55px;border-radius:4px;cursor:pointer;border:1px solid #334155;flex-shrink:0;';
                         const frameNum = parseInt(getFilename(tItem.image_path).split('.')[0], 10) || 0;
-                        if (String(frameNum) === cleanCenter) {
-                            img.style.borderColor = '#60a5fa';
+                        if (!Number.isNaN(centerNum) && frameNum === centerNum) {
+                            img.style.borderColor = '#38bdf8';
                             img.style.borderWidth = '2.5px';
+                            img.style.boxShadow = '0 0 0 2px rgba(56,189,248,0.35)';
+                            centerImgEl = img;
                         }
                         img.title = `Frame: ${tItem.frame_id} | Time: ${formatSecondsToShort(tItem.pts_time)}`;
                         img.addEventListener('click', () => {
@@ -1246,6 +1270,13 @@
                         fragment.appendChild(img);
                     });
                     tc.appendChild(fragment);
+                    if (centerImgEl) {
+                        const scrollToCenter = () => {
+                            tc.scrollLeft = Math.max(0, centerImgEl.offsetLeft - (tc.clientWidth - centerImgEl.clientWidth) / 2);
+                        };
+                        requestAnimationFrame(scrollToCenter);
+                        centerImgEl.addEventListener('load', scrollToCenter, { once: true });
+                    }
                 } else {
                     tc.innerHTML = `<span style="font-size: 0.75rem; color: #ef4444;">Không tìm thấy ảnh lân cận</span>`;
                 }
@@ -1277,7 +1308,12 @@
                 }
 
                 const evTag = (item.event_index !== undefined && item.event_index !== null) ? `E${item.event_index + 1} · ` : '';
-                card.querySelector('.score-badge').textContent = `🎯 ${evTag}${item.score ?? 0}`;
+                const dupTag = (item.dup_count && item.dup_count > 1) ? ` · ×${item.dup_count} trùng` : '';
+                card.querySelector('.score-badge').textContent = `🎯 ${evTag}${item.score ?? 0}${dupTag}`;
+                if (item.dup_count && item.dup_count > 1) {
+                    const extraVids = (item.dup_videos && item.dup_videos.length) ? ` (${item.dup_videos.join(', ')}...)` : '';
+                    card.querySelector('.score-badge').title = `Cảnh/TVC trùng hình ảnh ở ${item.dup_count} frame${extraVids}. Bỏ tích "Lọc TVC/trùng" nếu muốn hiện tất cả.`;
+                }
 
                 const img = card.querySelector('img');
                 img.src = imgUrl;
@@ -1434,6 +1470,8 @@
                     video_filter: vf,
                     fusion_method: fp.fusion_method,
                     w_pe: String(fp.w_pe),
+                    dedup: String(fp.dedup),
+                    max_per_video: String(fp.max_per_video),
                 });
                 const url = `${API_BASE}/api/${endpoint}?${params.toString()}`;
                 const res  = await fetch(url, { signal: controller.signal });
@@ -1457,7 +1495,7 @@
             formData.append('file', selectedLookupFile);
             try {
                 statusBar.textContent = '⏳ Đang tải ảnh lên và tra cứu...';
-                const res  = await fetch(`${API_BASE}/api/lookup/image?fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}`, {
+                const res  = await fetch(`${API_BASE}/api/lookup/image?fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}&dedup=${fp.dedup}&max_per_video=${fp.max_per_video}`, {
                     method: 'POST',
                     body: formData
                 });
@@ -1900,6 +1938,14 @@
 
         searchBtn.addEventListener('click', performSearch);
         queryInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') performSearch(); });
+        document.getElementById('dedupCheckbox')?.addEventListener('change', () => {
+            if (isRocchioMode && (rocchioPositivePaths.length || rocchioNegativePaths.length)) performRocchioSearch();
+            else if (queryInput.value.trim()) performSearch();
+        });
+        document.getElementById('maxPerVideoSelect')?.addEventListener('change', () => {
+            if (isRocchioMode && (rocchioPositivePaths.length || rocchioNegativePaths.length)) performRocchioSearch();
+            else if (queryInput.value.trim()) performSearch();
+        });
 
         window.addEventListener('keydown', (e) => {
             if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') return;
@@ -1932,7 +1978,7 @@
             statusBar.textContent = '⏳ Find Similar (Image-to-Image Fusion)...';
             try {
                 const vf = getVideoFilter();
-                const res = await fetch(`${API_BASE}/api/search/similar?image_path=${encodeURIComponent(path)}&top_k=50&video_filter=${encodeURIComponent(vf)}&fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}`);
+                const res = await fetch(`${API_BASE}/api/search/similar?image_path=${encodeURIComponent(path)}&top_k=50&video_filter=${encodeURIComponent(vf)}&fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}&dedup=${fp.dedup}&max_per_video=${fp.max_per_video}`);
                 const data = await res.json();
                 if (data.results?.length) {
                     renderGallery(data.results);

@@ -122,3 +122,27 @@ test("6. FAISS Find Similar, Rocchio D+/D- Feedback, Sequential Frames & Thumbna
   assert.equal(imgRes.status, 200);
   assert.equal(imgRes.headers.get("content-type"), "image/jpeg");
 });
+
+test("7. Visual NMS deduplication collapses 78 repeated L25 SIU TVC frames into 1 card", async () => {
+  const res = await fetch(`${API_URL}/api/search/rocchio`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      prompt: "",
+      positive_paths: ["L25_V006/280.webp"],
+      negative_paths: [],
+      top_k: 50,
+      dedup: 0.965,
+    }),
+  });
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.ok(data.results.length === 50, `Expected 50 diverse results, got ${data.results.length}`);
+  assert.equal(data.results[0].image_path, "L25_V006/280.webp");
+  assert.ok(
+    (data.results[0].dup_count || 0) >= 50,
+    `Expected L25_V006/280.webp TVC to collapse >=50 duplicates, got dup_count=${data.results[0].dup_count}`
+  );
+  assert.notEqual(data.results[1].image_path, "L25_V026/057.webp", "Duplicate TVC copy must be suppressed");
+});
+

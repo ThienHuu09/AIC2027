@@ -483,25 +483,111 @@ def _rank_fused_scores(
     fused: np.ndarray,
     subset_idxs: Optional[np.ndarray],
     top_k: int,
+    *,
+    dedup_thresh: float = 0.0,
+    max_per_video: int = 0,
 ) -> list[dict[str, Any]]:
     if fused.size == 0:
         return []
-    k = min(max(1, top_k), fused.shape[0])
-    part = np.argpartition(-fused, k - 1)[:k]
-    ordered = part[np.argsort(-fused[part])]
-    results = []
-    for local_i in ordered:
-        global_i = int(subset_idxs[local_i]) if subset_idxs is not None else int(local_i)
-        results.append(
+
+    use_dedup = 0.5 <= dedup_thresh < 0.9999
+    use_vid_cap = max_per_video > 0
+    if not use_dedup and not use_vid_cap:
+        k = min(max(1, top_k), fused.shape[0])
+        part = np.argpartition(-fused, k - 1)[:k]
+        ordered = part[np.argsort(-fused[part])]
+        return [
             {
-                "image_path": STORE.all_image_paths[global_i],
-                "score": round(float(fused[local_i]), 4),
-                "video_name": STORE.get_video_name(global_i),
-                "frame_id": int(STORE.frame_ids_arr[global_i]),
-                "pts_time": float(STORE.pts_times_arr[global_i]),
+                "image_path": STORE.all_image_paths[int(subset_idxs[li]) if subset_idxs is not None else int(li)],
+                "score": round(float(fused[li]), 4),
+                "video_name": STORE.get_video_name(int(subset_idxs[li]) if subset_idxs is not None else int(li)),
+                "frame_id": int(STORE.frame_ids_arr[int(subset_idxs[li]) if subset_idxs is not None else int(li)]),
+                "pts_time": float(STORE.pts_times_arr[int(subset_idxs[li]) if subset_idxs is not None else int(li)]),
             }
-        )
-    return results
+            for li in ordered
+        ]
+
+    # Visual NMS + per-video cap over an expanded shortlist (handles 78-episode x 7-frame = 546+ TVC duplicates!)
+    pool_k = min(max(top_k * 40, 2048), fused.shape[0])
+    part = np.argpartition(-fused, pool_k - 1)[:pool_k]
+    ordered_local = part[np.argsort(-fused[part])]
+    global_pool = (
+        subset_idxs[ordered_local].astype(np.int32, copy=False)
+        if subset_idxs is not None
+        else ordered_local.astype(np.int32, copy=False)
+    )
+
+    mat = (
+        STORE.pe_matrix
+        if STORE.pe_matrix is not None
+        else (STORE.sig_matrix if STORE.sig_matrix is not None else STORE.legacy_matrix)
+    )
+
+    acc_results: list[dict[str, Any]] = []
+    acc_vecs: list[np.ndarray] = []
+    dup_counts: list[int] = []
+    dup_videos: list[list[str]] = []
+    vid_seen: dict[str, int] = {}
+    chunk_sz = 256
+    min_dup_scan = min(pool_k, max(top_k * 8, 400))
+
+    for chunk_start in range(0, pool_k, chunk_sz):
+        if len(acc_results) >= top_k and chunk_start >= min_dup_scan:
+            break
+        chunk_end = min(chunk_start + chunk_sz, pool_k)
+        chunk_vecs: Optional[np.ndarray] = None
+        if use_dedup and mat is not None:
+            chunk_vecs = np.asarray(mat[global_pool[chunk_start:chunk_end]], dtype=np.float32)
+            norms = np.maximum(np.linalg.norm(chunk_vecs, axis=1, keepdims=True), 1e-8)
+            chunk_vecs = chunk_vecs / norms
+
+        for rel_i, pos_i in enumerate(range(chunk_start, chunk_end)):
+            local_i = int(ordered_local[pos_i])
+            global_i = int(global_pool[pos_i])
+            v_name = STORE.get_video_name(global_i)
+
+            if chunk_vecs is not None and acc_vecs:
+                cur_v = chunk_vecs[rel_i]
+                sims = np.asarray(acc_vecs, dtype=np.float32) @ cur_v
+                best_j = int(np.argmax(sims))
+                if float(sims[best_j]) >= dedup_thresh:
+                    dup_counts[best_j] += 1
+                    if (
+                        v_name != acc_results[best_j]["video_name"]
+                        and v_name not in dup_videos[best_j]
+                        and len(dup_videos[best_j]) < 6
+                    ):
+                        dup_videos[best_j].append(v_name)
+                    continue
+
+            if use_vid_cap and vid_seen.get(v_name, 0) >= max_per_video:
+                continue
+
+            if len(acc_results) >= top_k:
+                if pos_i >= min_dup_scan:
+                    break
+                continue
+
+            vid_seen[v_name] = vid_seen.get(v_name, 0) + 1
+            acc_results.append(
+                {
+                    "image_path": STORE.all_image_paths[global_i],
+                    "score": round(float(fused[local_i]), 4),
+                    "video_name": v_name,
+                    "frame_id": int(STORE.frame_ids_arr[global_i]),
+                    "pts_time": float(STORE.pts_times_arr[global_i]),
+                }
+            )
+            if chunk_vecs is not None:
+                acc_vecs.append(chunk_vecs[rel_i])
+            dup_counts.append(1)
+            dup_videos.append([])
+
+    for i, item in enumerate(acc_results):
+        if dup_counts[i] > 1:
+            item["dup_count"] = dup_counts[i]
+            item["dup_videos"] = dup_videos[i]
+    return acc_results
 
 
 @app.get("/api/search")
@@ -513,6 +599,8 @@ def search_semantic(
     w_pe: float = Query(DEFAULT_FUSION_CONFIG["w_pe"]),
     beta: float = Query(DEFAULT_FUSION_CONFIG["beta"]),
     kappa: float = Query(DEFAULT_FUSION_CONFIG["kappa"]),
+    dedup: float = Query(0.0, description="Cosine visual NMS threshold (e.g. 0.965 collapses repeated TVCs)"),
+    max_per_video: int = Query(0, description="Optional max frames per video (0 = unlimited)"),
 ):
     if not prompt.strip() or STORE.num_keyframes == 0:
         return {"results": []}
@@ -526,7 +614,9 @@ def search_semantic(
         fused, eff_idxs = STORE.search_fused_fast(
             q_pe, q_sig, q_leg, subset_idxs=subset_idxs, w_pe=w_pe, method=fusion_method, beta=beta, kappa=kappa
         )
-        output = _rank_fused_scores(fused, eff_idxs, top_k)
+        output = _rank_fused_scores(
+            fused, eff_idxs, top_k, dedup_thresh=dedup, max_per_video=max_per_video
+        )
         print(
             f"[SEARCH] {time.time() - t0:.3f}s | method={fusion_method} w_pe={w_pe:.2f} "
             f"| filter={video_filter or 'none'} | hits={len(output)}"
@@ -787,6 +877,8 @@ class RocchioRequest(BaseModel):
     video_filter: str = ""
     fusion_method: str = DEFAULT_FUSION_CONFIG["fusion_method"]
     w_pe: float = DEFAULT_FUSION_CONFIG["w_pe"]
+    dedup: float = 0.0
+    max_per_video: int = 0
 
 
 def _rocchio_update(
@@ -880,7 +972,9 @@ def search_rocchio(req: RocchioRequest):
         fused, eff_idxs = STORE.search_fused_fast(
             v_pe, v_sig, v_leg, subset_idxs=subset_idxs, w_pe=req.w_pe, method=req.fusion_method
         )
-        out = _rank_fused_scores(fused, eff_idxs, req.top_k)
+        out = _rank_fused_scores(
+            fused, eff_idxs, req.top_k, dedup_thresh=req.dedup, max_per_video=req.max_per_video
+        )
 
         return {
             "results": out,
@@ -996,12 +1090,15 @@ def search_semantic_asr(
     video_filter: str = Query(""),
     fusion_method: str = Query(DEFAULT_FUSION_CONFIG["fusion_method"]),
     w_pe: float = Query(DEFAULT_FUSION_CONFIG["w_pe"]),
+    dedup: float = Query(0.0),
+    max_per_video: int = Query(0),
 ):
     if not prompt.strip():
         return {"results": []}
     try:
         sem_hits = search_semantic(
-            prompt=prompt, top_k=200, video_filter=video_filter, fusion_method=fusion_method, w_pe=w_pe
+            prompt=prompt, top_k=200, video_filter=video_filter, fusion_method=fusion_method, w_pe=w_pe,
+            dedup=dedup, max_per_video=max_per_video,
         ).get("results", [])
         asr_hits = _search_asr_combined(prompt, 200, video_filter)
         meta_map: dict[str, dict[str, Any]] = {}
@@ -1028,12 +1125,15 @@ def search_semantic_ocr(
     video_filter: str = Query(""),
     fusion_method: str = Query(DEFAULT_FUSION_CONFIG["fusion_method"]),
     w_pe: float = Query(DEFAULT_FUSION_CONFIG["w_pe"]),
+    dedup: float = Query(0.0),
+    max_per_video: int = Query(0),
 ):
     if not prompt.strip():
         return {"results": []}
     try:
         sem_hits = search_semantic(
-            prompt=prompt, top_k=200, video_filter=video_filter, fusion_method=fusion_method, w_pe=w_pe
+            prompt=prompt, top_k=200, video_filter=video_filter, fusion_method=fusion_method, w_pe=w_pe,
+            dedup=dedup, max_per_video=max_per_video,
         ).get("results", [])
         ocr_hits = STORE.search_fulltext("ocr", prompt, top_k=200, video_filter=video_filter)
         meta_map: dict[str, dict[str, Any]] = {}
@@ -1062,6 +1162,8 @@ async def lookup_image(
     top_k: int = 50,
     fusion_method: str = DEFAULT_FUSION_CONFIG["fusion_method"],
     w_pe: float = DEFAULT_FUSION_CONFIG["w_pe"],
+    dedup: float = Query(0.0),
+    max_per_video: int = Query(0),
 ):
     try:
         image_bytes = await file.read()
@@ -1073,7 +1175,10 @@ async def lookup_image(
         pil_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
         q_pe, q_sig, q_leg = ENCODERS.encode_image(pil_img, STORE)
         fused, eff_idxs = STORE.search_fused_fast(q_pe, q_sig, q_leg, subset_idxs=None, w_pe=w_pe, method=fusion_method)
-        return {"match_type": "approximate", "results": _rank_fused_scores(fused, eff_idxs, top_k)}
+        return {
+            "match_type": "approximate",
+            "results": _rank_fused_scores(fused, eff_idxs, top_k, dedup_thresh=dedup, max_per_video=max_per_video),
+        }
     except Exception as exc:
         return {"results": [], "error": str(exc)}
 
@@ -1085,6 +1190,8 @@ def search_similar(
     video_filter: str = Query(""),
     fusion_method: str = Query(DEFAULT_FUSION_CONFIG["fusion_method"]),
     w_pe: float = Query(DEFAULT_FUSION_CONFIG["w_pe"]),
+    dedup: float = Query(0.0),
+    max_per_video: int = Query(0),
 ):
     try:
         norm_path = image_path.replace("\\", "/")
@@ -1106,7 +1213,9 @@ def search_similar(
         fused, eff_idxs = STORE.search_fused_fast(
             q_pe, q_sig, q_leg, subset_idxs=subset_idxs, w_pe=w_pe, method=fusion_method
         )
-        candidates = _rank_fused_scores(fused, eff_idxs, top_k + 1)
+        candidates = _rank_fused_scores(
+            fused, eff_idxs, top_k + 1, dedup_thresh=dedup, max_per_video=max_per_video
+        )
         filtered = [c for c in candidates if c["image_path"] != norm_path][:top_k]
         return {"results": filtered}
     except Exception as exc:
