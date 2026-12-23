@@ -415,7 +415,7 @@ def sync_to_mongodb(sqlite_path: Path, mongo_uri: str, mongo_db_name: str) -> bo
     return True
 
 
-def sync_to_elasticsearch(sqlite_path: Path, es_host: str) -> bool:
+def sync_to_elasticsearch(sqlite_path: Path, es_host: str, *, refresh_asr: bool = True) -> bool:
     try:
         from elasticsearch import Elasticsearch
         from elasticsearch.helpers import bulk
@@ -475,9 +475,13 @@ def sync_to_elasticsearch(sqlite_path: Path, es_host: str) -> bool:
         kf_rows = con.execute(
             "SELECT row_id, video_name, scene, frame_id, pts_time, image_path, sha256 FROM keyframes ORDER BY row_id"
         ).fetchall()
-        asr_rows = con.execute(
-            "SELECT seg_id, video_name, frame_id, pts_time, image_path, text, text_fold FROM asr_segments ORDER BY seg_id"
-        ).fetchall()
+        asr_rows = (
+            con.execute(
+                "SELECT seg_id, video_name, frame_id, pts_time, image_path, text, text_fold FROM asr_segments ORDER BY seg_id"
+            ).fetchall()
+            if refresh_asr
+            else []
+        )
 
     if kf_rows:
         if es.indices.exists(index="aic_keyframes"):
@@ -585,6 +589,11 @@ def main() -> None:
         pe_list = [args.pe_json] + ([args.pe_json_b2] if args.pe_json_b2 else [])
         sig_list = [args.sig_json] + ([args.sig_json_b2] if args.sig_json_b2 else [])
         kf_rows = ingest_dual_models(pe_list, sig_list, db_dir, path_to_sha, args.faiss_type)
+        # Remove obsolete legacy_clip index so RAM & row-alignment stay clean for dual-model mode
+        for stale in (db_dir / "legacy_clip_fp16.npy", db_dir / "legacy_clip.faiss"):
+            if stale.is_file():
+                stale.unlink()
+                print(f"[CLEANUP] Removed obsolete {stale.name}")
     elif args.pe_json and not args.sig_json:
         pe_list = [args.pe_json] + ([args.pe_json_b2] if args.pe_json_b2 else [])
         kf_rows = ingest_single_model(pe_list, "pe_core", db_dir, path_to_sha, args.faiss_type)
@@ -600,12 +609,19 @@ def main() -> None:
         write_sqlite_store(sqlite_path, kf_rows, asr_rows)
 
     mongo_ok = sync_to_mongodb(sqlite_path, args.mongo_uri, args.mongo_db)
-    es_ok = sync_to_elasticsearch(sqlite_path, args.es_host)
+    es_ok = sync_to_elasticsearch(sqlite_path, args.es_host, refresh_asr=bool(asr_rows))
+
+    total_kf = len(kf_rows)
+    total_asr = len(asr_rows)
+    if sqlite_path.is_file():
+        with sqlite3.connect(sqlite_path) as con:
+            total_kf = int(con.execute("SELECT COUNT(*) FROM keyframes").fetchone()[0])
+            total_asr = int(con.execute("SELECT COUNT(*) FROM asr_segments").fetchone()[0])
 
     manifest = {
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "keyframes": len(kf_rows),
-        "asr_segments": len(asr_rows),
+        "keyframes": total_kf,
+        "asr_segments": total_asr,
         "pe_core": (db_dir / "pe_core_fp16.npy").is_file(),
         "siglip2": (db_dir / "siglip2_fp16.npy").is_file(),
         "legacy_clip": (db_dir / "legacy_clip_fp16.npy").is_file(),

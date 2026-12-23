@@ -54,6 +54,10 @@ test("3. Backend /api/admin/reload-index & /api/status attach to Elasticsearch",
   const status = await statusRes.json();
   assert.equal(status.status, "ok");
   assert.equal(status.doc_backend, "elasticsearch", "Backend must actively use Elasticsearch doc_backend");
+  assert.equal(status.pe_core_loaded, true, "PE-Core (1024-d) index must be loaded");
+  assert.equal(status.pe_core_dim, 1024);
+  assert.equal(status.siglip2_loaded, true, "SigLIP2 (768-d) index must be loaded");
+  assert.equal(status.siglip2_dim, 768);
   assert.equal(status.faiss_enabled, true);
   assert.ok(status.keyframes >= 177321);
   assert.ok(status.asr_segments >= 110846);
