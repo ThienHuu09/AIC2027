@@ -1,0 +1,18 @@
+split,source_file,source_id,type,video,raw_frames,reason
+data_train,testcase_AIC_khong_QA.xlsx,31,T-KIS,,-,Ghi chú: Chưa có đáp án
+data_train,testcase_AIC_khong_QA.xlsx,43,T-KIS,L21_V002,7142-8476,Ghi chú: File truy vấn không ghi ID; gán theo nội dung/thứ tự
+data_train,testcase_AIC_khong_QA.xlsx,46,T-KIS,L29_V002,11898-18288,Ghi chú: File truy vấn không ghi ID; gán theo nội dung/thứ tự
+data_train,testcase_AIC_khong_QA.xlsx,47,T-KIS,L27_V005,2700-3621,"Ghi chú: CẦN KIỂM TRA: nghi lệch giữa đáp án 47/50 và truy vấn, hãy xem video"
+data_train,testcase_AIC_khong_QA.xlsx,50,T-KIS,L26_V020,6270-6540,"Ghi chú: CẦN KIỂM TRA: nghi lệch giữa đáp án 47/50 và truy vấn, hãy xem video"
+data_train,testcase_AIC_khong_QA.xlsx,row_28,T-KIS,,-,"Ghi chú: CẦN KIỂM TRA: không có ID, chưa gán đáp án"
+data_train,testcase_AIC_khong_QA.xlsx,51,T-KIS,L26_V028,9125-9950,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,52,T-KIS,L24_V033,23200-24525,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,53,T-KIS,L21_V011,5350-5650,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,54,T-KIS,L26_V186,1800-1950,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,55,T-KIS,L30_V074,2300-2450,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,56,T-KIS,L22_V006,13500-13650,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,57,T-KIS,L24_V027,11000-11150,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_train,testcase_AIC_khong_QA.xlsx,58,T-KIS,L27_V016,3050-3200,"Ghi chú: CẦN KIỂM TRA: có 1 truy vấn không ID trong nhóm này, đáp án có thể lệch dòng"
+data_test,Untitled_spreadsheet_khong_QA.xlsx,8,T-KIS,L23_V011,"14003, 14094",Answer frame_idx mismatch with L23_V011.csv: frame_idx=14003 out of range (max_frame_idx=10028)
+data_test,Untitled_spreadsheet_khong_QA.xlsx,9,T-KIS,L26_V028,"6063, 6144","Answer frame_idx mismatch with L26_V028.csv: frame_idx=6063 not in map-keyframes (nearest=6075, max=7020)"
+data_test,Untitled_spreadsheet_khong_QA.xlsx,11,TRAKE,L25_V018,"930, 950 , 1035, 1067","Answer frame_idx mismatch with L25_V018.csv: frame_idx=930 not in map-keyframes (nearest=900, max=41556)"

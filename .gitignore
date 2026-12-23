@@ -4,3 +4,18 @@
 __pycache__/
 *.py[cod]
 indexes/
+
+# Offline binaries, local caches & large artifacts (never push to GitHub)
+qdrant-x86_64-pc-windows-msvc/
+_thumb_cache/
+VideoWavelet/
+*.pkl
+*.faiss
+*.npy
+*.mmap
+*.bin
+*.zip
+*secret*
+*token*
+kaggle.json
+

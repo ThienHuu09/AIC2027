@@ -1,5 +1,12 @@
 # AIC — KIS và TRAKE với PE-Core + SigLIP2
 
+## Notebook đã lưu
+
+- [Batch 2 Offline Embedding](notebooks/batch2-embedding-ipynb.ipynb) — bản tải từ Kaggle, tạo embedding và metadata cho Batch 2.
+- [Notebook embedding Batch 1](notebooks/notebook191159c461.ipynb) — notebook gọi script embedding từ GitHub cho Batch 1.
+
+Hai file được lưu nguyên bản. Notebook Batch 2 còn đoạn cấu hình KIS/TRAKE thừa ở Cell 3. Thay Cell 3 theo mục 3 trước khi chạy. Worker nguyên bản cũng chưa bỏ qua ảnh hỏng. Xem hướng dẫn xử lý ảnh lỗi ở mục 3. Notebook Batch 1 cần `kaggle_known_item_embed.py` và các Kaggle Input tương ứng.
+
 ## 1. Mục tiêu
 
 Xây dựng hệ thống truy xuất keyframe từ mô tả văn bản, phục vụ Known Item Search (KIS) và truy xuất chuỗi sự kiện (TRAKE). Mỗi truy vấn trả tối đa 50 ứng viên. Ưu tiên chạy trên CPU khi thi, dùng Kaggle T4 x2 để tạo embedding và thử nghiệm ngoại tuyến.

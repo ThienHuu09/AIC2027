@@ -1,0 +1,101 @@
+video,scene,image_path,answer_scenes,query
+L30_V038,77,C:\AIC2026\dataset_webp\L30_V038\077.webp,"[74, 75, 76, 77, 78, 79, 80]","a person wearing an orange work uniform and safety helmet holds up a large canvas featuring a drawing of a bare tree, while two other women in blue shirts look on in an outdoor evening setting"
+L25_V013,361,C:\AIC2026\dataset_webp\L25_V013\361.webp,"[358, 359, 360, 361, 362, 363, 364]",A chemistry educational slide with a multiple choice question in Vietnamese about organic compounds and their production.
+L29_V010,44,C:\AIC2026\dataset_webp\L29_V010\044.webp,"[41, 42, 43, 44, 45, 46, 47]",a path covered in green duckweed through a swampy landscape with banana trees on either side under a cloudy sky
+L27_V014,81,C:\AIC2026\dataset_webp\L27_V014\081.webp,"[78, 79, 80, 81, 82, 83, 84]","An aerial view of a narrow canal with a small motorboat traveling through it, surrounded by lush green trees and a quiet road."
+L26_V357,94,C:\AIC2026\dataset_webp\L26_V357\094.webp,"[91, 92, 93, 94, 95, 96, 97]",raw chunks of marinated beef mixed with shallots in a cooking pot
+L26_V362,56,C:\AIC2026\dataset_webp\L26_V362\056.webp,"[53, 54, 55, 56, 57, 58, 59]",A close-up of a person's hands folding or preparing a piece of white food on a wooden cutting board.
+L28_V019,419,C:\AIC2026\dataset_webp\L28_V019\419.webp,"[416, 417, 418, 419, 420, 421, 422]",An aerial view of a lush green hillside sloping down toward a road and a landscape of fields and sparse buildings.
+L30_V025,89,C:\AIC2026\dataset_webp\L30_V025\089.webp,"[86, 87, 88, 89, 90, 91, 92]","a blurry, multi-exposed image of a choir or group of people singing, with a person potentially in a wheelchair visible in the foreground."
+L22_V021,311,C:\AIC2026\dataset_webp\L22_V021\311.webp,"[308, 309, 310, 311, 312, 313, 314]","A view from inside a car driving on a highway, showing a silver Toyota SUV, a large white truck, and an orange car in front."
+L21_V031,41,C:\AIC2026\dataset_webp\L21_V031\041.webp,"[38, 39, 40, 41, 42, 43, 44]",An airport tarmac with a red Vietjet airplane and another white airplane parked near terminal buildings on a cloudy day.
+L25_V002,291,C:\AIC2026\dataset_webp\L25_V002\291.webp,"[288, 289, 290, 291, 292, 293, 294]","a man and a woman in formal business attire standing in front of a projector screen, holding a university folder or certificate together."
+L29_V009,456,C:\AIC2026\dataset_webp\L29_V009\456.webp,"[453, 454, 455, 456, 457, 458, 459]","a woman with a ponytail, wearing a black shirt and a pearl necklace, talking with a lapel microphone attached to her collar, in an outdoor setting"
+L29_V002,216,C:\AIC2026\dataset_webp\L29_V002\216.webp,"[213, 214, 215, 216, 217, 218, 219]","A man in a patterned blue shirt standing in a dense mangrove forest environment, holding a wooden stick."
+L22_V001,26,C:\AIC2026\dataset_webp\L22_V001\026.webp,"[23, 24, 25, 26, 27, 28, 29]",the interior of a traditional Vietnamese wooden house with elaborate wood carvings and hanging yellow lanterns
+L21_V027,44,C:\AIC2026\dataset_webp\L21_V027\044.webp,"[41, 42, 43, 44, 45, 46, 47]",A medical professional in scrubs and a hairnet attending to a young child with their parent present in a clinic room.
+L26_V057,60,C:\AIC2026\dataset_webp\L26_V057\060.webp,"[57, 58, 59, 60, 61, 62, 63]",raw chicken meat being sliced on a wooden cutting board
+L22_V001,152,C:\AIC2026\dataset_webp\L22_V001\152.webp,"[149, 150, 151, 152, 153, 154, 155]","A close-up of a person in traditional, intricately patterned gold and green decorative clothing standing in front of a stone temple structure."
+L29_V002,70,C:\AIC2026\dataset_webp\L29_V002\070.webp,"[67, 68, 69, 70, 71, 72, 73]","a calm river reflecting the sunset sky, flanked by dense green forests on both sides"
+L26_V191,39,C:\AIC2026\dataset_webp\L26_V191\039.webp,"[36, 37, 38, 39, 40, 41, 42]","A male and female chef standing in a modern, bright kitchen set preparing to cook with pans on a stovetop."
+L26_V087,43,C:\AIC2026\dataset_webp\L26_V087\043.webp,"[40, 41, 42, 43, 44, 45, 46]",A hand cutting fresh white enoki mushrooms on a wooden cutting board.
+L26_V110,53,C:\AIC2026\dataset_webp\L26_V110\053.webp,"[50, 51, 52, 53, 54, 55, 56]",raw cubes of pork meat in a clear glass bowl
+L26_V166,14,C:\AIC2026\dataset_webp\L26_V166\014.webp,"[11, 12, 13, 14, 15, 16, 17]","A ceramic clay pot filled with a steaming chicken soup dish garnished with herbs, placed on a wooden stand."
+L25_V047,94,C:\AIC2026\dataset_webp\L25_V047\094.webp,"[91, 92, 93, 94, 95, 96, 97]","A woman with dark hair in a blue shirt standing at a podium behind a bouquet of sunflowers, speaking into a microphone."
+L24_V005,62,C:\AIC2026\dataset_webp\L24_V005\062.webp,"[59, 60, 61, 62, 63, 64, 65]",A vibrant yellow lion dance performer balancing on tall metal poles on a stage with a blue background screen featuring the text 'Cúp Chợ Lớn' and 'HTV'.
+L26_V295,8,C:\AIC2026\dataset_webp\L26_V295\008.webp,"[5, 6, 7, 8, 9, 10, 11]","A floating abstract arrangement of colorful vegetable slices and herbs on a grey surface, including tomatoes, peppers, and garlic."
+L26_V157,127,C:\AIC2026\dataset_webp\L26_V157\127.webp,"[124, 125, 126, 127, 128, 129, 130]",Several golden-brown fried food items cooking in a pan of hot oil.
+L25_V072,230,C:\AIC2026\dataset_webp\L25_V072\230.webp,"[227, 228, 229, 230, 231, 232, 233]",a man with a beard and glasses speaking in front of a background with a blurred university logo and a floral arrangement
+L26_V121,129,C:\AIC2026\dataset_webp\L26_V121\129.webp,"[126, 127, 128, 129, 130, 131, 132]","a plate of deep-fried chicken pieces garnished with green curry leaves, served with sliced carrots and radish on the side"
+L25_V025,65,C:\AIC2026\dataset_webp\L25_V025\065.webp,"[62, 63, 64, 65, 66, 67, 68]",an educational slide showing the mathematical definition of a normal vector to a plane
+L26_V246,58,C:\AIC2026\dataset_webp\L26_V246\058.webp,"[55, 56, 57, 58, 59, 60, 61]","a chef in a white uniform holding a small bowl with a label that says AJI-NO-MOTO, using a spoon to take out a scoop of white seasoning"
+L26_V222,74,C:\AIC2026\dataset_webp\L26_V222\074.webp,"[71, 72, 73, 74, 75, 76, 77]","close-up shot of a hand pouring clear liquid from a bottle into a spoon over a bowl, with 'GIẾM GẠO 3M' text overlay"
+L25_V002,117,C:\AIC2026\dataset_webp\L25_V002\117.webp,"[114, 115, 116, 117, 118, 119, 120]","a history teacher presenting a lecture on post-WWII economic growth, accompanied by a slide with data charts and text"
+L25_V021,253,C:\AIC2026\dataset_webp\L25_V021\253.webp,"[250, 251, 252, 253, 254, 255, 256]",An educational slide showing chemical reaction formulas for synthesizing different types of nylon polymers.
+L26_V433,64,C:\AIC2026\dataset_webp\L26_V433\064.webp,"[61, 62, 63, 64, 65, 66, 67]","a close-up shot of raw, peeled, and sliced shrimp on a wooden cutting board being prepared by a chef with a knife."
+L28_V022,299,C:\AIC2026\dataset_webp\L28_V022\299.webp,"[296, 297, 298, 299, 300, 301, 302]","A dense, mature field of golden-yellow rice stalks ready for harvest, outdoors in daylight."
+L29_V009,17,C:\AIC2026\dataset_webp\L29_V009\017.webp,"[14, 15, 16, 17, 18, 19, 20]",An aerial view of several wooden boats decorated with red banners moving on a river.
+L26_V367,97,C:\AIC2026\dataset_webp\L26_V367\097.webp,"[94, 95, 96, 97, 98, 99, 100]",A female television host in a white uniform standing in a studio with the 'Mon Ngon Moi Ngay' logo background.
+L26_V335,191,C:\AIC2026\dataset_webp\L26_V335\191.webp,"[188, 189, 190, 191, 192, 193, 194]","a male chef and a female host wearing white uniforms and aprons, smiling and standing in a studio kitchen set."
+L30_V012,85,C:\AIC2026\dataset_webp\L30_V012\085.webp,"[82, 83, 84, 85, 86, 87, 88]",a young woman speaking in a library with tall bookshelves in the background
+L26_V479,124,C:\AIC2026\dataset_webp\L26_V479\124.webp,"[121, 122, 123, 124, 125, 126, 127]",a person holding a small white bowl containing a yellow liquid sauce
+L26_V459,59,C:\AIC2026\dataset_webp\L26_V459\059.webp,"[56, 57, 58, 59, 60, 61, 62]",a close-up of a chef's hands cutting raw chicken meat on a wooden cutting board with a knife.
+L30_V056,26,C:\AIC2026\dataset_webp\L30_V056\026.webp,"[23, 24, 25, 26, 27, 28, 29]","A man in a polo shirt speaking, with a thatched structure in the background."
+L25_V066,111,C:\AIC2026\dataset_webp\L25_V066\111.webp,"[108, 109, 110, 111, 112, 113, 114]",A chemistry problem slide in Vietnamese explaining the calculation of the mass of iron that reacted with copper sulfate.
+L26_V455,108,C:\AIC2026\dataset_webp\L26_V455\108.webp,"[105, 106, 107, 108, 109, 110, 111]",A male chef preparing a fish on a counter while a female host looks on in a television studio kitchen set.
+L25_V025,25,C:\AIC2026\dataset_webp\L25_V025\025.webp,"[22, 23, 24, 25, 26, 27, 28]",A university classroom scene with students sitting at desks and raising their hands while a professor stands at the front by a whiteboard.
+L26_V465,44,C:\AIC2026\dataset_webp\L26_V465\044.webp,"[41, 42, 43, 44, 45, 46, 47]",A black pan being used to stir-fry chopped white onions on a stovetop.
+L26_V495,98,C:\AIC2026\dataset_webp\L26_V495\098.webp,"[95, 96, 97, 98, 99, 100, 101]",A male chef and a female host standing in a television kitchen studio with a cooking show logo on the wall.
+L24_V036,73,C:\AIC2026\dataset_webp\L24_V036\073.webp,"[70, 71, 72, 73, 74, 75, 76]",Performers in vibrant yellow and pink traditional costumes playing drums and gongs on a stage at night.
+L29_V010,378,C:\AIC2026\dataset_webp\L29_V010\378.webp,"[375, 376, 377, 378, 379, 380, 381]","A woman with long dark hair tied back in a white top, working in a food stall with a tray of fresh stalks in front of her."
+L26_V488,31,C:\AIC2026\dataset_webp\L26_V488\031.webp,"[28, 29, 30, 31, 32, 33, 34]",A man in a chef's uniform and a woman in a kitchen apron sitting and talking at a table with a vase of flowers.
+L26_V454,126,C:\AIC2026\dataset_webp\L26_V454\126.webp,"[123, 124, 125, 126, 127, 128, 129]",a woman in a pink top and apron demonstrating how to cook in a brightly lit modern kitchen
+L26_V130,15,C:\AIC2026\dataset_webp\L26_V130\015.webp,"[12, 13, 14, 15, 16, 17, 18]","A plate of golden brown ham and cheese puff pastry sandwiches, with a side of salad and dipping sauce on a table."
+L26_V473,21,C:\AIC2026\dataset_webp\L26_V473\021.webp,"[18, 19, 20, 21, 22, 23, 24]",A man in a chef's uniform gesturing while a woman in a patterned top and white apron cuts a wax gourd on a wooden board in a modern kitchen set.
+L29_V020,282,C:\AIC2026\dataset_webp\L29_V020\282.webp,"[279, 280, 281, 282, 283, 284, 285]",A golden-brown Vietnamese crepe (bánh xèo) being folded on a fresh green banana leaf with a metal utensil nearby.
+L25_V023,168,C:\AIC2026\dataset_webp\L25_V023\168.webp,"[165, 166, 167, 168, 169, 170, 171]","A classroom video presentation about English grammar with the title 'Positions of adjectives' and an example sentence, featuring a female teacher in a pink dress."
+L26_V466,10,C:\AIC2026\dataset_webp\L26_V466\010.webp,"[7, 8, 9, 10, 11, 12, 13]","A flat-lay view of various fresh vegetables including garlic, pumpkin, tomatoes, eggplant, and green beans scattered on a surface."
+L25_V021,277,C:\AIC2026\dataset_webp\L25_V021\277.webp,"[274, 275, 276, 277, 278, 279, 280]",A flowchart diagram illustrating the different types of rubber in Vietnamese.
+L25_V013,174,C:\AIC2026\dataset_webp\L25_V013\174.webp,"[171, 172, 173, 174, 175, 176, 177]","A low-angle view looking up at blurred tree branches with bright, glowing sunlight filtering through the leaves."
+L26_V422,142,C:\AIC2026\dataset_webp\L26_V422\142.webp,"[139, 140, 141, 142, 143, 144, 145]","A large stainless steel pot filled with cooked yellow rice mixed with pieces of meat, curry leaves, and red peppers."
+L26_V353,5,C:\AIC2026\dataset_webp\L26_V353\005.webp,"[2, 3, 4, 5, 6, 7, 8]","Uncooked long-grain white rice falling through the air with a dark, soft-focus background."
+L25_V075,273,C:\AIC2026\dataset_webp\L25_V075\273.webp,"[270, 271, 272, 273, 274, 275, 276]","Laboratory scene with two students in white lab coats, focusing on test tubes containing colorful liquids set in a rack over a burner."
+L27_V016,246,C:\AIC2026\dataset_webp\L27_V016\246.webp,"[243, 244, 245, 246, 247, 248, 249]",A close-up view of a large pile of raw grey fish stored together.
+L26_V073,77,C:\AIC2026\dataset_webp\L26_V073\077.webp,"[74, 75, 76, 77, 78, 79, 80]",A female host in an orange top and white apron in a kitchen setting.
+L26_V176,69,C:\AIC2026\dataset_webp\L26_V176\069.webp,"[66, 67, 68, 69, 70, 71, 72]","A hand dipping a piece of dark, seasoned meat into a bowl coated in flour or crumbs."
+L26_V353,52,C:\AIC2026\dataset_webp\L26_V353\052.webp,"[49, 50, 51, 52, 53, 54, 55]",Two women dressed in white chef uniforms standing in a modern kitchen studio behind a white counter.
+L26_V166,81,C:\AIC2026\dataset_webp\L26_V166\081.webp,"[78, 79, 80, 81, 82, 83, 84]","A pair of chopsticks turning over several raw, dark-skinned birds being sautéed in a frying pan."
+L29_V009,462,C:\AIC2026\dataset_webp\L29_V009\462.webp,"[459, 460, 461, 462, 463, 464, 465]",aerial view of a small boat moving through a narrow canal surrounded by lush green trees and vegetation
+L22_V013,192,C:\AIC2026\dataset_webp\L22_V013\192.webp,"[189, 190, 191, 192, 193, 194, 195]","A young woman in a white top using a sewing machine to sew a white piece of fabric, in a room with a TV broadcast overlay."
+L26_V374,117,C:\AIC2026\dataset_webp\L26_V374\117.webp,"[114, 115, 116, 117, 118, 119, 120]",cooking oil being poured from a spout into a clear glass pot on a gas stove
+L26_V479,107,C:\AIC2026\dataset_webp\L26_V479\107.webp,"[104, 105, 106, 107, 108, 109, 110]","a male chef and a female host in a kitchen studio preparing food on a stovetop, with ingredients like peppers on the counter."
+L21_V031,84,C:\AIC2026\dataset_webp\L21_V031\084.webp,"[81, 82, 83, 84, 85, 86, 87]","a silver VinFast electric car on display at a trade show or dealership, with branding in the background and two men standing nearby."
+L25_V057,298,C:\AIC2026\dataset_webp\L25_V057\298.webp,"[295, 296, 297, 298, 299, 300, 301]",a group of people sitting around a long conference table in a meeting room
+L22_V008,39,C:\AIC2026\dataset_webp\L22_V008\039.webp,"[36, 37, 38, 39, 40, 41, 42]","a group of people, including older and younger individuals, sitting inside a moving metro or train carriage"
+L26_V278,46,C:\AIC2026\dataset_webp\L26_V278\046.webp,"[43, 44, 45, 46, 47, 48, 49]",A cooking show set with a male host in a chef's uniform and a female host in a purple shirt and white apron standing behind a white kitchen counter.
+L26_V017,61,C:\AIC2026\dataset_webp\L26_V017\061.webp,"[58, 59, 60, 61, 62, 63, 64]",Raw shrimp in a white bowl being seasoned with a sprinkle of white powder from a spoon.
+L26_V393,133,C:\AIC2026\dataset_webp\L26_V393\133.webp,"[130, 131, 132, 133, 134, 135, 136]",A close-up of a person pouring a clear liquid from a small white bowl into a pan containing a stir-fry with fish and various colorful vegetables.
+L30_V021,106,C:\AIC2026\dataset_webp\L30_V021\106.webp,"[103, 104, 105, 106, 107, 108, 109]",Two people in bright green shirts applying a large banner to the front of a white bus.
+L26_V049,75,C:\AIC2026\dataset_webp\L26_V049\075.webp,"[72, 73, 74, 75, 76, 77, 78]",Water being poured into a large glass pot containing a yellow-orange liquid on a stovetop.
+L30_V003,73,C:\AIC2026\dataset_webp\L30_V003\073.webp,"[70, 71, 72, 73, 74, 75, 76]",A young Asian male student wearing a navy blazer and glasses standing in front of a poster labeled 'CÂY TỪ VỰNG' with tree drawings.
+L26_V153,67,C:\AIC2026\dataset_webp\L26_V153\067.webp,"[64, 65, 66, 67, 68, 69, 70]",A hand using a silver spoon to mix a pink minced meat mixture inside a glass bowl.
+L26_V075,138,C:\AIC2026\dataset_webp\L26_V075\138.webp,"[135, 136, 137, 138, 139, 140, 141]",A red non-stick frying pan on a gas stove containing hot oil bubbling during the deep-frying process.
+L26_V495,130,C:\AIC2026\dataset_webp\L26_V495\130.webp,"[127, 128, 129, 130, 131, 132, 133]","A frying pan on a stove containing cooking bamboo shoots, with a dollop of reddish-brown sauce or paste being added to the mixture."
+L26_V362,148,C:\AIC2026\dataset_webp\L26_V362\148.webp,"[145, 146, 147, 148, 149, 150, 151]",a male chef and a female host standing in a modern kitchen set with the Mon Ngon Moi Ngay logo on the wall.
+L26_V178,99,C:\AIC2026\dataset_webp\L26_V178\099.webp,"[96, 97, 98, 99, 100, 101, 102]","a bowl filled with a chunky, textured mixture that appears to be a mashed or finely chopped food dish"
+L26_V017,111,C:\AIC2026\dataset_webp\L26_V017\111.webp,"[108, 109, 110, 111, 112, 113, 114]",A woman using chopsticks to eat a small piece of food with a green leaf.
+L29_V009,27,C:\AIC2026\dataset_webp\L29_V009\027.webp,"[24, 25, 26, 27, 28, 29, 30]",a statue of a traditional wooden boat on a circular pedestal by a riverbank
+L29_V010,391,C:\AIC2026\dataset_webp\L29_V010\391.webp,"[388, 389, 390, 391, 392, 393, 394]",A person holding a clear sealed package containing long white processed food strips with a label that says 'MINH DUY'.
+L26_V057,133,C:\AIC2026\dataset_webp\L26_V057\133.webp,"[130, 131, 132, 133, 134, 135, 136]",a cooking show set featuring a man and woman in white chef uniforms standing in a kitchen with a gas stove and ingredients
+L29_V002,400,C:\AIC2026\dataset_webp\L29_V002\400.webp,"[397, 398, 399, 400, 401, 402, 403]",three men sitting in a wooden boat floating on a river in a mangrove forest
+L25_V057,326,C:\AIC2026\dataset_webp\L25_V057\326.webp,"[323, 324, 325, 326, 327, 328, 329]",An aerial view of a green basketball court with several players in uniform scattered across the surface.
+L26_V295,93,C:\AIC2026\dataset_webp\L26_V295\093.webp,"[90, 91, 92, 93, 94, 95, 96]","A chef cooking in a television studio kitchen while a woman in an apron watches, with the show's logo visible on the wall."
+L25_V066,85,C:\AIC2026\dataset_webp\L25_V066\085.webp,"[82, 83, 84, 85, 86, 87, 88]",A close-up of a person's hands performing a chemistry experiment with a blue liquid in a glass beaker using laboratory apparatus.
+L21_V012,180,C:\AIC2026\dataset_webp\L21_V012\180.webp,"[177, 178, 179, 180, 181, 182, 183]","A person with a watch touching a vibrant, textured abstract painting on a wall."
+L26_V036,31,C:\AIC2026\dataset_webp\L26_V036\031.webp,"[28, 29, 30, 31, 32, 33, 34]",A close-up of a person holding a fresh cluster of green peppercorns.
+L22_V001,232,C:\AIC2026\dataset_webp\L22_V001\232.webp,"[229, 230, 231, 232, 233, 234, 235]","a large fire burning in the night, viewed by a crowd of people"
+L26_V171,175,C:\AIC2026\dataset_webp\L26_V171\175.webp,"[172, 173, 174, 175, 176, 177, 178]","Two men in a kitchen studio, one in a chef's coat and the other wearing a black t-shirt and white apron, having a conversation."
+L26_V177,7,C:\AIC2026\dataset_webp\L26_V177\007.webp,"[4, 5, 6, 7, 8, 9, 10]","A close-up of a hand sprinkling black peppercorns over a raw salmon fillet on a wooden board, surrounded by cherry tomatoes, salt, and basil leaves."
+L26_V260,162,C:\AIC2026\dataset_webp\L26_V260\162.webp,"[159, 160, 161, 162]",A split-screen showing a prepared meal in a bowl on the left and a list of recipe ingredients on the right.
+L29_V010,465,C:\AIC2026\dataset_webp\L29_V010\465.webp,"[462, 463, 464, 465, 466, 467, 468]","a man and woman in a store filled with packaged snacks, discussing a pile of thin, light-colored stalks on a plate"
+L25_V047,294,C:\AIC2026\dataset_webp\L25_V047\294.webp,"[291, 292, 293, 294, 295, 296, 297]","a teacher presenting a genetic pedigree chart on a projector screen in a classroom, with multiple choice questions about disease inheritance"

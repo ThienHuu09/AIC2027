@@ -1,0 +1,58 @@
+{
+  "corpus_maps": {
+    "batch1": {
+      "exists": true,
+      "path": "C:\\AIC2026\\map-keyframes",
+      "csv_files": 873,
+      "videos": 873,
+      "frames": 177321,
+      "duplicate_video_or_scene_keys": 0,
+      "schemas": {
+        "n,pts_time,fps,frame_idx": 873
+      }
+    },
+    "batch2": {
+      "exists": true,
+      "path": "C:\\AIC2026\\keyframes-2\\map-keyframes",
+      "csv_files": 614,
+      "videos": 614,
+      "frames": 625338,
+      "duplicate_video_or_scene_keys": 0,
+      "schemas": {
+        "frame_id,fps,timestamp": 614
+      }
+    },
+    "batch1_batch2_video_overlap": 0,
+    "known_corrupted_images_batch2": [
+      "M04_V006/235.webp",
+      "M04_V007/267.webp"
+    ]
+  },
+  "excel_conversion": {
+    "train_excel_file": "testcase\\data_train\\testcase_AIC_khong_QA.xlsx",
+    "train_kis_clean": 17,
+    "train_trake_clean": 4,
+    "train_excluded_rows": 14,
+    "test_excel_file": "testcase\\data_test\\Untitled_spreadsheet_khong_QA.xlsx",
+    "test_kis_clean": 3,
+    "test_trake_clean": 4,
+    "test_excluded_rows": 3
+  },
+  "splits_and_leakage_filter": {
+    "orig_train_kis_csv": 500,
+    "orig_train_trake_csv": 500,
+    "orig_test_kis_csv": 100,
+    "orig_test_trake_csv": 100,
+    "forbidden_test_videos_total": 123,
+    "removed_from_dev_kis_due_to_test_video_overlap": 12,
+    "removed_from_dev_trake_due_to_test_video_overlap": 7,
+    "kis_dev_clean_total": 505,
+    "kis_dev_clean_vietnamese_excel": 15,
+    "trake_dev_clean_total": 497,
+    "trake_dev_clean_vietnamese_excel": 4,
+    "dev_vs_test_video_overlap_after_clean": 0
+  },
+  "embeddings_audit": {
+    "checked_on_disk": false
+  }
+}
