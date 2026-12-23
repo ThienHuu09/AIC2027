@@ -2,633 +2,1955 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>N0N-L1NERS</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N0N-L1NERS — PE-Core + SigLIP2 + TraKE + DRES</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ============ TraKE box ============ */
+        .trake-inputs-container, .lookup-image-box {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        .trake-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .trake-row label {
+            font-weight: bold;
+            font-size: 11px;
+            color: #3b82f6;
+            min-width: 22px;
+        }
+        .trake-row input[type="text"] {
+            flex: 1;
+            padding: 6px 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .trake-query-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 8px;
+        }
+        .dres-login-top {
+            margin: 0 0 10px 0;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 6px 10px;
+        }
+        .dres-login-top > summary {
+            cursor: pointer;
+            color: #93c5fd;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .dres-login-top-fields {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .dres-login-top-fields input,
+        .dres-login-top-fields select {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+        .dres-login-top-fields input[type="text"],
+        .dres-login-top-fields input[type="password"] { width: 150px; }
+        .dres-login-top-fields #dresBaseUrl { width: 280px; }
+        .dres-login-top-fields button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .inspector-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .btn-find-similar {
+            flex: 1;
+            background: #7c3aed;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 7px 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-find-similar:hover { background: #6d28d9; }
+        .submit-type-badge { font-size: 11px; color: #38bdf8; margin: 4px 0 0; }
+        .submit-type-selector {
+            display: flex;
+            gap: 12px;
+            margin: 4px 0 2px;
+        }
+        .submit-type-selector label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+        .submit-type-selector input[type="radio"] {
+            cursor: pointer;
+        }
+        .trake-starts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .trake-starts-grid label {
+            display: block;
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 2px;
+        }
+        #trakeActionsBar.hidden-trake { display: none; }
+        #vqaAnswerBox.hidden-trake { display: none; }
+        #kisQaTimes.hidden-trake { display: none; }
+        #trakeSubmitTimes.hidden-trake { display: none; }
+
+        /* ============ Lookup drop-zone ============ */
+        .drop-zone {
+            border: 2px dashed #4f46e5;
+            padding: 15px;
+            text-align: center;
+            background: #0f172a;
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .drop-zone:hover, .drop-zone:focus {
+            background: #172036;
+            border-color: #38bdf8;
+        }
+        .drop-zone p { margin: 0; font-size: 13px; color: #cbd5e1; }
+        #lookupPreviewImg { max-height: 80px; margin-top: 5px; display: none; border-radius: 4px; }
+
+        /* ============ Tab bar ============ */
+        .feature-tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .tab-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 7px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+        .tab-btn:hover { color: #e2e8f0; border-color: #475569; }
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #60a5fa;
+        }
+        .tab-btn.vqa-active {
+            background: #10b981;
+            color: white;
+            border-color: #34d399;
+        }
+        .tab-btn.rocchio-active {
+            background: #8b5cf6;
+            color: white;
+            border-color: #a78bfa;
+        }
+        .tab-btn.clear-btn {
+            background: #ef4444;
+            color: white;
+            border-color: #f87171;
+        }
+        .tab-btn.clear-btn:hover { background: #dc2626; }
+
+        /* ============ Tools strip (Video filter + Auto-translate) ============ */
+        .tools-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            padding: 0 4px;
+            flex-shrink: 0;
+        }
+        .tools-strip input[type="text"] {
+            width: 135px;
+            padding: 5px 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #38bdf8;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .tools-strip label {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            cursor: pointer;
+            user-select: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* ============ TraKE action bar ============ */
+        .trake-actions-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            align-items: center;
+        }
+        .trake-actions-bar .trake-action-btn { flex: 1; }
+        .trake-queue-panel {
+            margin-top: 8px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            display: none;
+        }
+        .trake-queue-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            border-bottom: 1px dashed #334155;
+        }
+        #dresSubmitPanel input, #dresSubmitPanel select {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 6px;
+            padding: 6px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        #dresSubmitPanel input[type="radio"] {
+            width: auto;
+            margin-top: 0;
+        }
+        #dresSubmitPanel summary { cursor: pointer; }
+        .trake-action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-confirm-trake { background: #10b981; color: white; }
+        .btn-confirm-trake:hover { background: #059669; }
+        .btn-back-trake { background: #f59e0b; color: white; }
+        .btn-back-trake:hover { background: #d97706; }
+
+        /* ============ VQA answer box ============ */
+        .vqa-answer-container {
+            margin-top: 10px;
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+        .vqa-answer-container label {
+            font-size: 0.8rem;
+            color: #10b981;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .vqa-answer-container input {
+            width: 100%;
+            padding: 8px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        /* ============ Gallery (4 cột, skip paint offscreen) ============ */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        @media (max-width: 1200px) {
+            .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        @media (max-width: 800px) {
+            .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .image-card.trake-locked {
+            border: 2px solid #10b981 !important;
+            opacity: 0.88;
+        }
+
+        /* ============ Rocchio feedback card overlay ============ */
+        .rocchio-btn-group {
+            display: none;
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            gap: 3px;
+            z-index: 10;
+        }
+        .rocchio-mode .image-card:not(.trake-locked) .rocchio-btn-group {
+            display: flex;
+        }
+        .rocchio-btn {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .rocchio-btn-pos {
+            background: rgba(16,185,129,0.92);
+            color: white;
+        }
+        .rocchio-btn-neg {
+            background: rgba(239,68,68,0.92);
+            color: white;
+        }
+        .image-card.rocchio-positive {
+            outline: 3px solid #10b981 !important;
+        }
+        .image-card.rocchio-negative {
+            outline: 3px solid #ef4444 !important;
+        }
+
+        /* ============ Rocchio action bar ============ */
+        .rocchio-action-bar {
+            display: none;
+            gap: 8px;
+            margin-top: 2px;
+            padding: 6px 10px;
+            background: #131b2e;
+            border: 1px solid #3b2d64;
+            border-radius: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .rocchio-action-bar.visible { display: flex; }
+        .btn-rocchio-search {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-rocchio-search:hover { background: #7c3aed; }
+        .btn-rocchio-reset {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
-<main class="app">
-
-    <div class="top">
-        <!-- A: inputs + selected items -->
-        <section class="panel form" aria-label="Search inputs">
-            <div class="fields">
-                <div class="field span-3">
-                    <div class="label-row">
-                        <label for="query">Query</label>
-                        <label class="check"><input type="checkbox" id="autoTranslate" checked> Translate VI to EN</label>
+    <div class="container">
+        <details class="dres-login-top" id="dresLoginDetails">
+            <summary>🔑 DRES login — đầu trang (mở/đóng)</summary>
+            <div class="dres-login-top-fields">
+                <input type="text" id="dresBaseUrl" placeholder="API Base URL" value="https://eventretrieval.one/api/v2" />
+                <input type="text" id="dresUsername" placeholder="Username" />
+                <input type="password" id="dresPassword" placeholder="Password" />
+                <button type="button" id="dresLoginBtn">Đăng nhập</button>
+                <select id="dresEvalSelect" style="display:none; min-width:180px;"></select>
+                <span id="dresLoginStatus" style="font-size:11px; color:#94a3b8;">Login 1 lần cho mọi tab</span>
+            </div>
+            <div id="dresTaskMonitor" style="display:none; margin-top:10px; padding:10px 14px; background:#0f172a; border:1px solid #334155; border-radius:6px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span id="dresTaskTypeBadge" style="font-size:0.7rem; font-weight:bold; background:#334155; color:#93c5fd; padding:2px 8px; border-radius:10px;">--</span>
+                        <strong id="dresTaskName" style="color:#e2e8f0;">Chưa có task nào đang chạy</strong>
                     </div>
-                    <input type="text" id="query" placeholder="e.g., a man standing and speaking" autocomplete="off">
+                    <div id="dresTaskCountdown" style="font-size:1.1rem; font-weight:bold; color:#e2e8f0;">--:--</div>
                 </div>
-                <div class="field">
-                    <label for="include">Include IDs</label>
-                    <input type="text" id="include" placeholder="e.g., L21, L22" autocomplete="off">
+                <div style="background:#1e293b; height:6px; border-radius:3px; overflow:hidden; margin-top:8px;">
+                    <div id="dresTaskProgressBar" style="height:100%; width:0%; background:#22c55e; transition:width 1s linear, background 0.3s;"></div>
                 </div>
+            </div>
+        </details>
 
-                <div class="field span-4">
-                    <label for="asr">ASR (speech / transcript)</label>
-                    <input type="text" id="asr" placeholder="e.g., words spoken in the video (not translated)" autocomplete="off">
-                </div>
-
-                <div class="field span-3">
-                    <label for="context">Context (TRAKE)</label>
-                    <input type="text" id="context" placeholder="Shared setting of all events, e.g., a cooking scene in a kitchen" autocomplete="off">
-                </div>
-                <div class="field">
-                    <label id="refLabel">Reference image</label>
-                    <div class="refbox" id="refBox" aria-labelledby="refLabel">
-                        <input type="file" id="refFile" accept="image/*" hidden>
-                        <button type="button" class="pick" id="refPick">Choose, drop or paste</button>
-                        <img id="refThumb" alt="Reference preview" hidden>
-                        <button type="button" class="x" id="refClear" aria-label="Remove reference image" hidden>&times;</button>
-                    </div>
-                </div>
-
-                <div class="field"><label for="ev1">Event 1</label><input type="text" id="ev1" placeholder="e.g., a man opens a door" autocomplete="off"></div>
-                <div class="field"><label for="ev2">Event 2</label><input type="text" id="ev2" placeholder="e.g., he sits down" autocomplete="off"></div>
-                <div class="field"><label for="ev3">Event 3</label><input type="text" id="ev3" placeholder="optional" autocomplete="off"></div>
-                <div class="field"><label for="ev4">Event 4</label><input type="text" id="ev4" placeholder="optional" autocomplete="off"></div>
+        <div class="top-search-container">
+            <div class="search-bar-box" id="singleSearchBox">
+                <input type="text" id="queryInput" placeholder="Nhập từ khóa truy vấn tại đây (vd: a bird)..." />
+                <button id="searchBtn">🔍 SEARCH</button>
             </div>
 
-            <aside class="picked-box" aria-label="Selected items">
-                <h2>Selected Items (<span id="pickedCount">0</span>)</h2>
-                <ul class="picked-list" id="pickedList"></ul>
-                <input type="text" id="qaAnswer" placeholder="QA answer (only for a single frame)" autocomplete="off">
-                <div class="row">
-                    <button type="button" class="btn-sm go" id="submitBtn">Submit</button>
-                    <button type="button" class="btn-sm clear" id="clearPickedBtn">Clear All</button>
+            <div class="lookup-image-box" id="lookupBox">
+                <div class="drop-zone" id="dropZone" tabindex="0">
+                    <p>📂 Kéo thả ảnh, <strong>dán (Ctrl+V)</strong> hoặc <strong>bấm để chọn ảnh</strong> tra cứu metadata</p>
+                    <input type="file" id="lookupImageInput" accept="image/*" style="display: none;" />
+                    <img id="lookupPreviewImg" src="" alt="Preview Image" />
                 </div>
-                <p class="msg" id="submitMsg" role="status" aria-live="polite"></p>
-            </aside>
-        </section>
+                <button id="searchLookupImgBtn" style="padding: 8px; background: #4f46e5; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🔎 TRA CỨU KEYFRAME</button>
+                <p style="font-size:11px;color:#64748b;margin:4px 0 0;">Upload ảnh ngoài rồi tra cứu keyframe gần giống nhất (SHA-256 + PE-Core / SigLIP2).</p>
+            </div>
 
-        <!-- B: actions -->
-        <nav class="panel actions" aria-label="Actions">
-            <button type="button" class="btn trake" id="trakeBtn">TRAKE</button>
-            <button type="button" class="btn lookup" id="lookupBtn">Look up image</button>
-            <button type="button" class="btn search" id="searchBtn">Search</button>
-            <button type="button" class="btn reset" id="resetBtn">Reset</button>
-            <button type="button" class="btn dres" id="dresToggle" aria-expanded="false" aria-controls="dresPop">DRES</button>
-        </nav>
+            <div class="trake-inputs-container" id="trakeBox">
+                <div class="trake-row"><label>Ctx:</label><input type="text" id="trakeContext" placeholder="Bối cảnh chung (tùy chọn — WholeQuery vector blend)..." /></div>
+                <div class="trake-query-grid">
+                    <div class="trake-row"><label>E1</label><input type="text" id="trakeInput1" placeholder="Mốc 1..." /></div>
+                    <div class="trake-row"><label>E2</label><input type="text" id="trakeInput2" placeholder="Mốc 2..." /></div>
+                    <div class="trake-row"><label>E3</label><input type="text" id="trakeInput3" placeholder="Mốc 3..." /></div>
+                    <div class="trake-row"><label>E4</label><input type="text" id="trakeInput4" placeholder="Mốc 4..." /></div>
+                </div>
+                <button id="searchTrakeBtn" style="margin-top: 4px; padding: 8px; background: #2563eb; color: #fff; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">🚀 TÌM KIẾM TraKE (E1–E4 cùng video)</button>
+            </div>
+        </div>
 
-        <section class="dres-pop" id="dresPop" hidden aria-label="DRES login">
-            <h2>DRES login</h2>
-            <input type="text" id="dresUrl" value="https://eventretrieval.one/api/v2" aria-label="DRES base URL">
-            <input type="text" id="dresUser" placeholder="Username" autocomplete="username" aria-label="Username">
-            <input type="password" id="dresPass" placeholder="Password" autocomplete="current-password" aria-label="Password">
-            <button type="button" class="btn dres" id="dresLogin">Log in</button>
-            <select id="dresEval" aria-label="Evaluation" hidden></select>
-            <p class="msg" id="dresMsg" role="status" aria-live="polite">Log in once, then pick an evaluation.</p>
-        </section>
+        <div class="main-layout">
+            <div class="left-content">
+                <div class="feature-tabs">
+                    <button class="tab-btn active" data-mode="semantic">Semantic</button>
+                    <button class="tab-btn" data-mode="lookup">🔎 Tra cứu ảnh</button>
+                    <button class="tab-btn" data-mode="asr">ASR</button>
+                    <button class="tab-btn" data-mode="semantic+asr">semantic+asr</button>
+                    <button class="tab-btn" data-mode="semantic+ocr">semantic+ocr</button>
+                    <button class="tab-btn" data-mode="vqa">VQA (Kết hợp)</button>
+                    <button class="tab-btn" data-mode="trake">TraKE</button>
+                    <button class="tab-btn" id="rocchioToggleBtn" data-mode="rocchio">🎯 Rocchio</button>
+
+                    <div class="tools-strip">
+                        <input type="text" id="videoFilterInput" placeholder="🎬 Lọc video (L21,L22)" title="Lọc kết quả theo prefix video" />
+                        <input type="checkbox" id="autoTranslateCheckbox" checked style="width:15px; height:15px; cursor:pointer;" />
+                        <label for="autoTranslateCheckbox">🌐 VI→EN</label>
+                        <button class="tab-btn clear-btn" id="clearAllBtn">🧹 Clear</button>
+                    </div>
+                </div>
+
+                <!-- Thanh cấu hình PE-Core + SigLIP2 Fusion & TRAKE (E4 DP 70/30 từ search_improvement_results.zip) -->
+                <div class="fusion-toolbar">
+                    <label>Fusion:
+                        <select id="fusionMethodSelect" title="Phương pháp kết hợp điểm PE-Core + SigLIP2">
+                            <option value="minmax" selected>MinMax (E4 70/30)</option>
+                            <option value="zscore">Z-Score</option>
+                            <option value="hybrid">Hybrid (MinMax+RRF)</option>
+                            <option value="rrf">RRF (κ=60)</option>
+                            <option value="pe_only">PE-Core Only</option>
+                            <option value="sig_only">SigLIP2 Only</option>
+                        </select>
+                    </label>
+                    <label>w_PE:
+                        <input type="number" id="wPeInput" value="0.70" min="0" max="1" step="0.05" />
+                    </label>
+                    <label>TraKE:
+                        <select id="trakeModeSelect">
+                            <option value="dp" selected>DP Exact</option>
+                            <option value="beam">Beam Fast</option>
+                        </select>
+                    </label>
+                    <label>Agg:
+                        <select id="trakeAggSelect">
+                            <option value="mean" selected>MeanMax / Span</option>
+                            <option value="min">MinMax</option>
+                        </select>
+                    </label>
+                    <label>λ:
+                        <input type="number" id="lambdaSpanInput" value="0.003" min="0" max="0.2" step="0.001" />
+                    </label>
+                    <label>Span(s):
+                        <input type="number" id="maxSpanInput" value="300" min="10" max="3600" step="30" />
+                    </label>
+                    <span class="engine-badge" id="backendEngineBadge">DB: connecting...</span>
+                </div>
+
+                <div class="rocchio-action-bar" id="rocchioActionBar">
+                    <span style="font-size:12px; color:#a78bfa;">🎯 Rocchio:</span>
+                    <span id="rocchioStats" style="font-size:11px; color:#94a3b8;">D+=0 D−=0</span>
+                    <button class="btn-rocchio-search" id="rocchioSearchBtn">🔁 Tìm lại theo phản hồi</button>
+                    <button class="btn-rocchio-reset" id="rocchioResetBtn">♻️ Reset</button>
+                </div>
+
+                <div class="status-bar" id="statusBar">Đang ở chế độ Semantic Search.</div>
+                <div class="gallery" id="resultGallery"></div>
+            </div>
+
+            <div class="right-sidebar" id="detailSidebar">
+                <h3 class="sidebar-title">🎥 KEYFRAME INSPECTOR</h3>
+                <div class="preview-box">
+                    <img id="detailImg" src="" alt="Preview" style="display:none;" />
+                    <div id="previewPlaceholder" class="placeholder-text">Bấm vào một Keyframe bên trái để xem</div>
+                </div>
+                <div class="video-box">
+                    <video id="detailVideo" controls preload="none"><source src="" type="video/mp4"></video>
+                </div>
+                <div class="meta-info-list">
+                    <p><strong>Frame ID:</strong> <span id="metaFrameId">#-----</span></p>
+                    <p><strong>Time:</strong> <span id="metaTime">00:00:00:000</span></p>
+                    <p><strong>Path:</strong> <span id="metaPath">---</span></p>
+                </div>
+                <div class="inspector-actions">
+                    <button type="button" class="btn-find-similar" id="findSimilarBtn">🔎 Find Similar</button>
+                </div>
+
+                <div class="timeline-context-box" style="margin-top: 12px; border-top: 1px solid #334155; padding-top: 10px;">
+                    <h4 style="font-size: 0.82rem; color: #60a5fa; margin-bottom: 8px;">🎞️ KHUNG HÌNH LÂN CẬN (TIMELINE)</h4>
+                    <div id="timelineFilmstrip" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px;">
+                        <span style="font-size: 0.75rem; color: #64748b;">(Chọn một frame bên trái để tải timeline lân cận)</span>
+                    </div>
+                    <div class="trake-actions-bar" id="trakeActionsBar">
+                        <button class="trake-action-btn btn-confirm-trake" id="confirmTrakeFrameBtn">✔️ Thêm vào TraKE</button>
+                        <button class="trake-action-btn btn-back-trake" id="backTrakeFrameBtn">↩️ Back</button>
+                    </div>
+                    <div id="trakeQueuePanel" class="trake-queue-panel"></div>
+                </div>
+
+                <div class="api-submit-box" id="dresSubmitPanel" style="margin-top: 12px;">
+                    <h4>📤 NỘP BÀI (DRES API)</h4>
+
+                    <div class="submit-type-selector" id="submitTypeSelector">
+                        <label><input type="radio" name="dresSubmitType" id="submitTypeKIS" value="KIS" checked /> KIS</label>
+                        <label><input type="radio" name="dresSubmitType" id="submitTypeQA" value="QA" /> QA</label>
+                        <label><input type="radio" name="dresSubmitType" id="submitTypeTRAKE" value="TRAKE" /> TRAKE</label>
+                    </div>
+                    <p class="submit-type-badge" id="submitTypeBadge">Loại: KIS — video + start/end</p>
+
+                    <div class="vqa-answer-container" id="vqaAnswerBox" style="margin-top:8px;">
+                        <label>ĐÁP ÁN Q&amp;A / VQA (chỉ dùng khi chọn <strong>QA</strong> ở trên — để trống = nộp KIS):</label>
+                        <input type="text" id="vqaInputVal" placeholder="Để trống nếu không nộp QA..." />
+                    </div>
+
+                    <input type="text" id="submitVideoName" placeholder="Video ID (tự động điền khi chọn frame)" />
+                    <div id="kisQaTimes" style="display:flex; gap:6px;">
+                        <input type="text" id="submitStartTime" placeholder="Start (vd: 11:14:299, 6'22, 06:22, ms)" />
+                        <input type="text" id="submitEndTime" placeholder="End (vd: 11:14:299 hoặc trùng Start)" />
+                    </div>
+                    <div id="trakeSubmitTimes" class="hidden-trake">
+                        <p style="font-size:0.68rem; color:#94a3b8; margin:6px 0 0;">TraKE: 4 mốc start — gửi theo chuẩn TR-&lt;VIDEO_ID&gt;-&lt;MS1,MS2,...&gt;.</p>
+                        <div class="trake-starts-grid">
+                            <div><label>#1 start=end</label><input type="text" id="trakeStart1" placeholder="6'22" /></div>
+                            <div><label>#2 start=end</label><input type="text" id="trakeStart2" placeholder="6'31" /></div>
+                            <div><label>#3 start=end</label><input type="text" id="trakeStart3" placeholder="6'40" /></div>
+                            <div><label>#4 start=end</label><input type="text" id="trakeStart4" placeholder="6'58" /></div>
+                        </div>
+                    </div>
+                    <p style="font-size:0.68rem; color:#64748b; margin:4px 0 0;">11:14:299 / 6'22 / 06:22 / giây → tự đổi ms (11:14:299 = 674299 ms, giữ nguyên mili giây).</p>
+
+                    <button id="submitDresBtn" style="margin-top:10px; width:100%; background:#16a34a; color:#fff; border:none; border-radius:4px; padding:10px; font-weight:bold; cursor:pointer;">🚀 NỘP BÀI</button>
+                    <div id="dresSubmitStatus" style="font-size:0.75rem; margin-top:6px;"></div>
+
+                    <div id="dresHistoryPanel" style="margin-top:14px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <div style="font-weight:bold; color:#e2e8f0; font-size:0.78rem;">🕐 Lịch Sử Nộp Bài (Local History)</div>
+                                <div style="font-size:0.68rem; color:#64748b;">Lưu cục bộ trên trình duyệt (localStorage).</div>
+                            </div>
+                            <div style="display:flex; gap:4px;">
+                                <button id="dresHistExportJsonBtn" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:4px 8px;font-size:0.7rem;cursor:pointer;">📄 JSON</button>
+                                <button id="dresHistExportCsvBtn" style="background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:4px;padding:4px 8px;font-size:0.7rem;cursor:pointer;">📊 CSV</button>
+                                <button id="dresHistClearBtn" style="background:#7f1d1d;color:#fca5a5;border:1px solid #991b1b;border-radius:4px;padding:4px 8px;font-size:0.7rem;cursor:pointer;">🗑️ Xóa</button>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:10px;">
+                            <div style="background:#1e293b;border-radius:6px;padding:8px;">
+                                <div style="font-size:0.68rem;color:#94a3b8;">Tổng số bài nộp</div>
+                                <div id="dresHistTotal" style="font-size:1.15rem;font-weight:bold;color:#e2e8f0;">0</div>
+                            </div>
+                            <div style="background:#1e293b;border-radius:6px;padding:8px;">
+                                <div style="font-size:0.68rem;color:#4ade80;">Đúng (Correct)</div>
+                                <div id="dresHistCorrect" style="font-size:1.15rem;font-weight:bold;color:#4ade80;">0</div>
+                            </div>
+                            <div style="background:#1e293b;border-radius:6px;padding:8px;">
+                                <div style="font-size:0.68rem;color:#f87171;">Sai (Wrong)</div>
+                                <div id="dresHistWrong" style="font-size:1.15rem;font-weight:bold;color:#f87171;">0</div>
+                            </div>
+                            <div style="background:#1e293b;border-radius:6px;padding:8px;">
+                                <div style="font-size:0.68rem;color:#60a5fa;">Tỷ lệ chính xác</div>
+                                <div id="dresHistAccuracy" style="font-size:1.15rem;font-weight:bold;color:#60a5fa;">0%</div>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto; margin-top:10px;">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.72rem;">
+                                <thead>
+                                    <tr style="color:#94a3b8; text-align:left; border-bottom:1px solid #334155;">
+                                        <th style="padding:5px 6px;">#</th>
+                                        <th style="padding:5px 6px;">GIỜ</th>
+                                        <th style="padding:5px 6px;">LOẠI</th>
+                                        <th style="padding:5px 6px;">ĐÁP ÁN</th>
+                                        <th style="padding:5px 6px;">KQ</th>
+                                        <th style="padding:5px 6px;">TRỄ</th>
+                                        <th style="padding:5px 6px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dresHistTableBody">
+                                    <tr><td colspan="7" style="text-align:center; color:#64748b; padding:10px;">Chưa có lượt nộp nào.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <details style="margin-top:10px;">
+                        <summary style="color:#64748b; font-size:0.72rem;">🗃️ Dự phòng: lưu CSV cục bộ</summary>
+                        <input type="text" id="csvFilenameInput" placeholder="Nhập tên file (vd: query-p1-11-kis)..." />
+                        <button id="saveCsvBtn">💾 TẠO KEYFRAME (LƯU CSV)</button>
+                    </details>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <hr class="rule">
+    <input type="hidden" id="seqVideoName" />
+    <input type="hidden" id="seqFrameId" />
 
-    <!-- C: results -->
-    <section class="results" aria-label="Results">
-        <div class="status">
-            <span id="status" role="status" aria-live="polite">Loading random keyframes...</span>
-            <button type="button" class="link-btn" id="backBtn" hidden>Back to previous results</button>
+    <template id="cardTemplate">
+        <div class="image-card">
+            <div class="image-wrapper">
+                <div class="score-badge"></div>
+                <img alt="" loading="lazy" decoding="async">
+                <div class="timestamp-badge"></div>
+                <div class="rocchio-btn-group">
+                    <button class="rocchio-btn rocchio-btn-pos" title="Positive (D+)">+</button>
+                    <button class="rocchio-btn rocchio-btn-neg" title="Negative (D-)">−</button>
+                </div>
+            </div>
+            <div class="card-info"></div>
         </div>
-        <div class="gallery" id="gallery" aria-live="polite"></div>
-    </section>
-</main>
+    </template>
 
-<template id="cardTpl">
-    <div class="card" tabindex="0">
-        <img alt="" loading="lazy" decoding="async">
-        <span class="badge id"></span>
-        <span class="badge tick" aria-hidden="true">&#10003;</span>
-        <span class="badge score"></span>
-        <span class="badge time"></span>
-        <div class="overlay">
-            <button type="button" class="act" data-act="ir" aria-label="Find similar images">
-                <span class="dot"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>IR
-            </button>
-            <button type="button" class="act" data-act="video" aria-label="Play video at this frame">
-                <span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></span>Video
-            </button>
-            <button type="button" class="act" data-act="submit" aria-label="Add to selected items">
-                <span class="dot"><svg viewBox="0 0 24 24"><path d="m22 2-11 11"/><path d="m22 2-7 20-4-9-9-4z"/></svg></span>Submit
-            </button>
-            <button type="button" class="act" data-act="neighbors" aria-label="Show neighboring frames">
-                <span class="dot"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></svg></span>Neighbors
-            </button>
-        </div>
-    </div>
-</template>
+    <script>
+        const API_BASE = (window.location.protocol.startsWith('http') && window.location.port === '8000')
+            ? window.location.origin
+            : 'http://127.0.0.1:8000';
 
-<dialog id="videoDlg" aria-labelledby="videoTitle">
-    <div class="dlg-head"><span id="videoTitle"></span><button type="button" id="videoClose" aria-label="Close video">&times;</button></div>
-    <video id="player" controls preload="metadata"></video>
-</dialog>
+        const queryInput             = document.getElementById('queryInput');
+        const searchBtn              = document.getElementById('searchBtn');
+        const singleSearchBox        = document.getElementById('singleSearchBox');
+        const autoTranslateCheckbox  = document.getElementById('autoTranslateCheckbox');
+        const videoFilterInput       = document.getElementById('videoFilterInput');
 
-<script>
-(() => {
-    'use strict';
+        const fusionMethodSelect     = document.getElementById('fusionMethodSelect');
+        const wPeInput               = document.getElementById('wPeInput');
+        const trakeModeSelect        = document.getElementById('trakeModeSelect');
+        const trakeAggSelect         = document.getElementById('trakeAggSelect');
+        const lambdaSpanInput        = document.getElementById('lambdaSpanInput');
+        const maxSpanInput           = document.getElementById('maxSpanInput');
+        const backendEngineBadge     = document.getElementById('backendEngineBadge');
 
-    // ---------- config ----------
-    const API_BASE = 'http://127.0.0.1:8000';
-    const SEARCH_TOP_K = 50;
-    const TRAKE_TOP_K = 5;      // number of chains returned by TRAKE
-    const MAX_PICKED = 4;       // KIS = 1 frame, TRAKE = 2..4 frames
+        const lookupBox              = document.getElementById('lookupBox');
+        const dropZone               = document.getElementById('dropZone');
+        const lookupImageInput       = document.getElementById('lookupImageInput');
+        const lookupPreviewImg       = document.getElementById('lookupPreviewImg');
+        const searchLookupImgBtn     = document.getElementById('searchLookupImgBtn');
 
-    const $ = (id) => document.getElementById(id);
-    const enc = encodeURIComponent;
+        const trakeBox               = document.getElementById('trakeBox');
+        const searchTrakeBtn         = document.getElementById('searchTrakeBtn');
 
-    // ---------- state ----------
-    let current = null;         // { items, opts } currently shown
-    const stack = [];           // previous views (for "Back")
-    let picked = [];            // selected frames
-    let refFile = null;
-    let searchCtl = null;
-    let dresSession = null;
-    let dresEvalId = null;
+        const vqaInputVal            = document.getElementById('vqaInputVal');
+        const clearAllBtn            = document.getElementById('clearAllBtn');
+        const trakeQueuePanel        = document.getElementById('trakeQueuePanel');
+        const confirmTrakeFrameBtn   = document.getElementById('confirmTrakeFrameBtn');
+        const backTrakeFrameBtn      = document.getElementById('backTrakeFrameBtn');
+        const submitVideoNameInput   = document.getElementById('submitVideoName');
+        const submitStartTimeInput   = document.getElementById('submitStartTime');
+        const submitEndTimeInput     = document.getElementById('submitEndTime');
 
-    // ---------- helpers ----------
-    const say = (t) => { $('status').textContent = t; };
-    const fileName = (p) => (p || '').split(/[/\\]/).pop();
-    const fileStem = (p) => fileName(p).replace(/\.[^/.]+$/, '');
-    const keyOf = (it) => `${it.video_name}|${it.frame_id}`;
-    const stripExt = (n) => (n || '').trim().replace(/\.(mp4|mkv|webm|avi|mov)$/i, '');
+        const rocchioToggleBtn       = document.getElementById('rocchioToggleBtn');
+        const rocchioActionBar       = document.getElementById('rocchioActionBar');
+        const rocchioStats           = document.getElementById('rocchioStats');
+        const rocchioSearchBtn       = document.getElementById('rocchioSearchBtn');
+        const rocchioResetBtn        = document.getElementById('rocchioResetBtn');
 
-    function mmss(sec) {
-        sec = Math.max(0, Number(sec) || 0);
-        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
-    }
-    function timecode(sec) {
-        sec = Math.max(0, Number(sec) || 0);
-        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60);
-        const ms = Math.round((sec % 1) * 1000);
-        const p = (n, l = 2) => String(n).padStart(l, '0');
-        return `${p(h)}:${p(m)}:${p(s)}.${p(ms, 3)}`;
-    }
+        const resultGallery          = document.getElementById('resultGallery');
+        const statusBar              = document.getElementById('statusBar');
+        const detailImg              = document.getElementById('detailImg');
+        const previewPlaceholder     = document.getElementById('previewPlaceholder');
+        const detailVideo            = document.getElementById('detailVideo');
+        const detailVideoSource      = detailVideo.querySelector('source');
+        const seqVideoName           = document.getElementById('seqVideoName');
+        const seqFrameId             = document.getElementById('seqFrameId');
+        const cardTemplate           = document.getElementById('cardTemplate');
+        let currentGalleryItems      = [];
+        let currentSearchController  = null;
 
-    async function getJson(url, opts) {
-        const res = await fetch(url, opts);
-        return res.json();
-    }
+        let primaryMode         = 'semantic';
+        let isVqaCombined       = false;
+        let isRocchioMode       = false;
+        let selectedLookupFile  = null;
+        let trakeSelectedFrames = [];
+        let trakeQueueDetails   = [];
+        let currentSelectedCardItem = null;
+        let currentSelectedFrameData = null;
+        let dresSubmissionType = 'KIS';
 
-    async function translate(text) {
-        if (!text || !$('autoTranslate').checked) return text;
-        try {
-            const res = await fetch(`${API_BASE}/api/translate`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text }),
-            });
-            if (!res.ok) return text;
-            const data = await res.json();
-            return data.translated || text;
-        } catch { return text; }
-    }
+        let rocchioPositivePaths = [];
+        let rocchioNegativePaths = [];
+        let lastQueryVector      = null;
 
-    const videoFilter = () => $('include').value.trim();
+        let dresSessionId    = localStorage.getItem('dres_session_id') || '';
+        let dresEvaluationId = null;
+        let dresTaskPollTimer = null;
+        let dresTaskInfoTimer = null;
+        let dresCurrentTaskMaxDurationSec = null;
 
-    // ---------- gallery ----------
-    function makeCard(item, opts) {
-        const card = $('cardTpl').content.firstElementChild.cloneNode(true);
-        card.dataset.key = keyOf(item);
-        const img = card.querySelector('img');
-        img.src = `${API_BASE}/api/image?path=${enc(item.image_path)}&w=360`;
-        img.alt = fileName(item.image_path);
-        if (item.text) card.title = item.text;
-        card.querySelector('.badge.id').textContent = `${item.video_name},${item.frame_id}`;
-        card.querySelector('.badge.time').textContent = mmss(item.pts_time);
-        const sc = card.querySelector('.badge.score');
-        if (item.score !== undefined && item.score !== null) sc.textContent = item.score; else sc.remove();
-        if (opts.centerStem !== undefined && parseInt(fileStem(item.image_path), 10) === opts.centerStem) {
-            card.classList.add('is-center');
-        }
-        return card;
-    }
-
-    function render() {
-        const gallery = $('gallery');
-        const { items, opts } = current;
-        const frag = document.createDocumentFragment();
-        gallery._items = items;
-
-        $('backBtn').hidden = stack.length === 0;
-        if (!items.length) {
-            gallery.replaceChildren(Object.assign(document.createElement('p'), {
-                className: 'empty-state', textContent: 'No results. Try another query.',
-            }));
-            return;
+        function getFusionParams() {
+            return {
+                fusion_method: fusionMethodSelect.value || 'minmax',
+                w_pe: parseFloat(wPeInput.value) || 0.70,
+                search_mode: trakeModeSelect.value || 'dp',
+                agg: trakeAggSelect.value || 'mean',
+                lambda_span: parseFloat(lambdaSpanInput.value) || 0.003,
+                max_span: parseFloat(maxSpanInput.value) || 300.0,
+            };
         }
 
-        const n = opts.chain || 0;
-        if (n > 1 && items.length % n === 0) {
-            for (let i = 0; i < items.length; i += n) {
-                const chain = document.createElement('div');
-                chain.className = 'chain';
-                for (let j = i; j < i + n; j++) {
-                    const c = makeCard(items[j], opts);
-                    c.dataset.idx = j;
-                    chain.appendChild(c);
+        async function refreshBackendStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/api/status`);
+                if (!res.ok) return;
+                const st = await res.json();
+                const models = (st.models && st.models.length) ? st.models.join('+') : 'No vectors';
+                backendEngineBadge.textContent = `${st.doc_backend.toUpperCase()} + FAISS | ${models} (${st.keyframes || 0} kf)`;
+            } catch {
+                backendEngineBadge.textContent = 'Server offline';
+            }
+        }
+
+        async function fetchDresCurrentTask() {
+            if (!dresSessionId || !dresEvaluationId) return;
+            try {
+                const url = `${API_BASE}/api/dres/current-task?base_url=${encodeURIComponent(dresBaseUrlInput.value.trim())}&session=${encodeURIComponent(dresSessionId)}&evaluation_id=${encodeURIComponent(dresEvaluationId)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const name = data.name || data.taskName || (data.template && data.template.name) || (data.taskGroup && data.taskGroup.name) || '(không rõ tên task)';
+                const type = (data.taskType && data.taskType.name) || data.type || data.taskGroup || '';
+                const durationSec = data.duration || (data.template && data.template.duration) || (data.taskType && data.taskType.duration) || null;
+                document.getElementById('dresTaskName').textContent = name;
+                document.getElementById('dresTaskTypeBadge').textContent = type || '?';
+                dresCurrentTaskMaxDurationSec = durationSec;
+                document.getElementById('dresTaskMonitor').style.display = 'block';
+            } catch (e) {
+                console.warn('[DRES currentTask] lỗi:', e);
+            }
+        }
+
+        async function pollDresState() {
+            if (!dresSessionId || !dresEvaluationId) return;
+            try {
+                const url = `${API_BASE}/api/dres/state?base_url=${encodeURIComponent(dresBaseUrlInput.value.trim())}&session=${encodeURIComponent(dresSessionId)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.states || data.results || []);
+                const mine = list.find(s => s.evaluationId === dresEvaluationId || s.id === dresEvaluationId) || list[0];
+                const countdownEl = document.getElementById('dresTaskCountdown');
+                const barEl = document.getElementById('dresTaskProgressBar');
+                if (!mine) { countdownEl.textContent = '--:--'; return; }
+                const timeLeft = mine.timeLeft ?? mine.time_left;
+                if (typeof timeLeft !== 'number') { countdownEl.textContent = '--:--'; return; }
+                const mm = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+                const ss = Math.floor(timeLeft % 60).toString().padStart(2, '0');
+                countdownEl.textContent = `${mm}:${ss}`;
+                document.getElementById('dresTaskMonitor').style.display = 'block';
+                if (dresCurrentTaskMaxDurationSec) {
+                    const pct = Math.max(0, Math.min(100, (timeLeft / dresCurrentTaskMaxDurationSec) * 100));
+                    barEl.style.width = pct + '%';
+                    barEl.style.background = pct < 20 ? '#ef4444' : (pct < 50 ? '#eab308' : '#22c55e');
                 }
-                frag.appendChild(chain);
+            } catch (e) {
+                console.warn('[DRES state] lỗi:', e);
             }
-        } else {
-            items.forEach((it, i) => {
-                const c = makeCard(it, opts);
-                c.dataset.idx = i;
-                frag.appendChild(c);
-            });
         }
-        gallery.replaceChildren(frag);
-        markPicked();
-        $('backBtn').hidden = stack.length === 0;
-    }
 
-    function show(items, opts = {}, { keepStack = false } = {}) {
-        if (!keepStack) stack.length = 0;
-        current = { items, opts };
-        render();
-    }
+        function startDresTaskPolling() {
+            if (dresTaskPollTimer) clearInterval(dresTaskPollTimer);
+            if (dresTaskInfoTimer) clearInterval(dresTaskInfoTimer);
+            fetchDresCurrentTask();
+            pollDresState();
+            dresTaskPollTimer = setInterval(pollDresState, 2000);
+            dresTaskInfoTimer = setInterval(fetchDresCurrentTask, 10000);
+        }
 
-    function pushAndShow(items, opts) {
-        if (current) stack.push(current);
-        current = { items, opts };
-        render();
-    }
+        async function translateIfNeeded(text) {
+            if (!text || !autoTranslateCheckbox.checked) return text;
+            try {
+                const res = await fetch(`${API_BASE}/api/translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                if (!res.ok) return text;
+                const data = await res.json();
+                return data.translated || text;
+            } catch { return text; }
+        }
 
-    function markPicked() {
-        const keys = new Set(picked.map(keyOf));
-        document.querySelectorAll('#gallery .card').forEach((c) => c.classList.toggle('picked', keys.has(c.dataset.key)));
-    }
+        function getVideoFilter() {
+            return videoFilterInput.value.trim();
+        }
 
-    // ---------- card actions ----------
-    $('gallery').addEventListener('click', (e) => {
-        const btn = e.target.closest('.act');
-        if (!btn) return;
-        const card = btn.closest('.card');
-        const item = $('gallery')._items?.[Number(card.dataset.idx)];
-        if (!item) return;
-        const act = btn.dataset.act;
-        if (act === 'ir') findSimilar(item);
-        else if (act === 'video') openVideo(item);
-        else if (act === 'submit') togglePick(item);
-        else if (act === 'neighbors') showNeighbors(item);
-    });
+        const tabConfigs = {
+            'semantic':     { placeholder: 'Nhập từ khóa truy vấn ngữ nghĩa (PE-Core + SigLIP2)...' },
+            'lookup':       { placeholder: '' },
+            'asr':          { placeholder: 'Nhập từ khóa lời thoại ASR (BM25 + EmbeddingGemma)...' },
+            'semantic+asr': { placeholder: 'Nhập truy vấn semantic + asr...' },
+            'semantic+ocr': { placeholder: 'Nhập truy vấn ngữ nghĩa + chữ viết OCR...' },
+            'vqa':          { placeholder: 'Nhập truy vấn...' },
+            'trake':        { placeholder: '' },
+        };
 
-    async function findSimilar(item) {
-        say('Finding similar frames...');
-        try {
-            const data = await getJson(`${API_BASE}/api/search/similar?image_path=${enc(item.image_path)}&top_k=${SEARCH_TOP_K}&video_filter=${enc(videoFilter())}`);
-            if (data.results?.length) {
-                pushAndShow(data.results, {});
-                say(`${data.results.length} frames similar to ${item.video_name},${item.frame_id}`);
+        function updateUIState() {
+            singleSearchBox.style.display = 'none';
+            lookupBox.style.display       = 'none';
+            trakeBox.style.display        = 'none';
+
+            if (primaryMode === 'lookup') {
+                lookupBox.style.display = 'flex';
+                dropZone.focus();
+            } else if (primaryMode === 'trake') {
+                trakeBox.style.display  = 'flex';
             } else {
-                say(data.error || 'No similar frames found.');
+                singleSearchBox.style.display = 'flex';
+                const ph = tabConfigs[primaryMode]?.placeholder;
+                if (ph !== undefined) queryInput.placeholder = ph;
             }
-        } catch { say('Could not reach the server.'); }
-    }
 
-    async function showNeighbors(item) {
-        const stem = fileStem(item.image_path);
-        say('Loading neighboring frames...');
-        try {
-            const data = await getJson(`${API_BASE}/api/search/sequential-frames?video_name=${enc(item.video_name)}&center_frame_id=${enc(stem)}`);
-            const list = (data.results || []).slice().sort((a, b) =>
-                (parseInt(fileStem(a.image_path), 10) || 0) - (parseInt(fileStem(b.image_path), 10) || 0));
-            if (!list.length) { say('No neighboring frames found.'); return; }
-            pushAndShow(list, { centerStem: parseInt(stem, 10) });
-            say(`Neighbors of ${item.video_name},${item.frame_id} (blue = selected frame)`);
-        } catch { say('Could not reach the server.'); }
-    }
+            let modeDesc = primaryMode.toUpperCase();
+            if (isVqaCombined) modeDesc += ' + VQA';
+            if (isRocchioMode) modeDesc += ' + 🎯ROCCHIO';
+            statusBar.textContent = `🚀 Chế độ: ${modeDesc}`;
 
-    function openVideo(item) {
-        const dlg = $('videoDlg'), v = $('player');
-        $('videoTitle').textContent = `${item.video_name} at ${timecode(item.pts_time)}`;
-        const t = Number(item.pts_time) || 0;
-        const go = () => { v.currentTime = t; v.play().catch(() => {}); };
-        if (v.dataset.name === item.video_name && v.readyState >= 1) {
-            go();
-        } else {
-            v.dataset.name = item.video_name;
-            v.src = `${API_BASE}/api/video?video_name=${enc(item.video_name)}`;
-            v.addEventListener('loadedmetadata', go, { once: true });
-            v.load();
+            rocchioActionBar.classList.toggle('visible', isRocchioMode);
+            resultGallery.classList.toggle('rocchio-mode', isRocchioMode);
+            syncSubmitFormVisibility();
         }
-        dlg.showModal();
-    }
-    $('videoClose').addEventListener('click', () => $('videoDlg').close());
-    $('videoDlg').addEventListener('close', () => $('player').pause());
-    $('videoDlg').addEventListener('click', (e) => { if (e.target === $('videoDlg')) $('videoDlg').close(); });
 
-    $('backBtn').addEventListener('click', () => {
-        if (!stack.length) return;
-        current = stack.pop();
-        render();
-        say('Back to previous results.');
-    });
-
-    // ---------- selected items ----------
-    function setSubmitMsg(text, kind = '') {
-        const m = $('submitMsg');
-        m.textContent = text;
-        m.className = `msg ${kind}`;
-    }
-
-    function renderPicked() {
-        const list = $('pickedList');
-        $('pickedCount').textContent = picked.length;
-        list.replaceChildren();
-        if (!picked.length) {
-            const li = document.createElement('li');
-            li.className = 'empty';
-            li.textContent = 'Hover a frame and press Submit to pick it.';
-            list.appendChild(li);
+        function isTrakeSubmitActive() {
+            return dresSubmissionType === 'TRAKE';
         }
-        picked.forEach((p, i) => {
-            const li = document.createElement('li');
-            const name = Object.assign(document.createElement('span'), { className: 'name', textContent: `${p.video_name} #${p.frame_id}` });
-            const time = Object.assign(document.createElement('span'), { className: 'time', textContent: mmss(p.pts_time) });
-            const rm = Object.assign(document.createElement('button'), { type: 'button', textContent: '\u00d7' });
-            rm.setAttribute('aria-label', `Remove ${p.video_name} frame ${p.frame_id}`);
-            rm.addEventListener('click', () => { picked.splice(i, 1); renderPicked(); markPicked(); });
-            li.append(name, time, rm);
-            list.appendChild(li);
+
+        function syncSubmitFormVisibility() {
+            const trakeOn = isTrakeSubmitActive();
+            const kisTimes = document.getElementById('kisQaTimes');
+            const trakeTimes = document.getElementById('trakeSubmitTimes');
+            if (kisTimes) kisTimes.classList.toggle('hidden-trake', trakeOn);
+            if (trakeTimes) trakeTimes.classList.toggle('hidden-trake', !trakeOn);
+            updateSubmitTypeBadge();
+        }
+
+        function updateSubmitTypeBadge() {
+            const badge = document.getElementById('submitTypeBadge');
+            if (!badge) return;
+            const effectiveType = resolveSubmissionType();
+            if (dresSubmissionType === 'TRAKE') {
+                badge.textContent = 'Loại: TRAKE — 4 mốc start=end (đã chọn thủ công)';
+            } else if (dresSubmissionType === 'QA') {
+                badge.textContent = effectiveType === 'QA'
+                    ? 'Loại: QA / VQA — có đáp án (đã chọn thủ công)'
+                    : 'Loại: QA đã chọn nhưng chưa điền đáp án → tạm nộp như KIS';
+            } else {
+                badge.textContent = 'Loại: KIS — video + start/end (đã chọn thủ công)';
+            }
+        }
+
+        document.querySelectorAll('input[name="dresSubmitType"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                if (radio.checked) {
+                    dresSubmissionType = radio.value;
+                    syncSubmitFormVisibility();
+                    if (dresSubmissionType === 'TRAKE') renderTrakeQueuePanel();
+                }
+            });
         });
-        markPicked();
-    }
 
-    function togglePick(item) {
-        const k = keyOf(item);
-        const idx = picked.findIndex((p) => keyOf(p) === k);
-        if (idx >= 0) {
-            picked.splice(idx, 1);
-        } else {
-            if (picked.length >= MAX_PICKED) { setSubmitMsg(`You can pick at most ${MAX_PICKED} frames.`, 'bad'); return; }
-            picked.push({ video_name: item.video_name, frame_id: item.frame_id, pts_time: item.pts_time, image_path: item.image_path });
-        }
-        setSubmitMsg('');
-        renderPicked();
-    }
+        document.querySelectorAll('.tab-btn:not(.clear-btn):not(#rocchioToggleBtn)').forEach(button => {
+            button.addEventListener('click', () => {
+                const mode = button.getAttribute('data-mode');
+                if (!mode) return;
+                if (mode === 'vqa') {
+                    isVqaCombined = !isVqaCombined;
+                    button.classList.toggle('vqa-active', isVqaCombined);
+                } else {
+                    document.querySelectorAll('.tab-btn:not([data-mode="vqa"]):not(.clear-btn):not(#rocchioToggleBtn)')
+                        .forEach(b => b.classList.remove('active'));
+                    button.classList.add('active');
+                    primaryMode = mode;
+                }
+                updateUIState();
+            });
+        });
 
-    $('clearPickedBtn').addEventListener('click', () => { picked = []; setSubmitMsg(''); renderPicked(); });
-
-    // ---------- search ----------
-    // merge two ranked lists with Reciprocal Rank Fusion
-    function rrfMerge(a, b, k = 60) {
-        const map = new Map();
-        [a, b].forEach((list) => list.forEach((it, rank) => {
-            const key = keyOf(it);
-            const e = map.get(key) || { item: it, s: 0 };
-            e.s += 1 / (k + rank + 1);
-            if (it.text && !e.item.text) e.item = { ...e.item, text: it.text };
-            map.set(key, e);
-        }));
-        return [...map.values()].sort((x, y) => y.s - x.s).slice(0, SEARCH_TOP_K)
-            .map((e) => ({ ...e.item, score: Number(e.s.toFixed(4)) }));
-    }
-
-    async function doSearch() {
-        const raw = $('query').value.trim();
-        const asr = $('asr').value.trim();
-        if (!raw && !asr) { say('Type a query or an ASR text first.'); return; }
-
-        if (searchCtl) searchCtl.abort();
-        const ctl = new AbortController();
-        searchCtl = ctl;
-        try {
-            if (raw && $('autoTranslate').checked) say('Translating...');
-            const prompt = raw ? await translate(raw) : '';
-            say('Searching...');
-            const vf = videoFilter();
-            const common = `top_k=${SEARCH_TOP_K}&video_filter=${enc(vf)}`;
-            const [vis, spk] = await Promise.all([
-                raw ? getJson(`${API_BASE}/api/search?prompt=${enc(prompt)}&${common}`, { signal: ctl.signal }) : null,
-                asr ? getJson(`${API_BASE}/api/search-asr?prompt=${enc(asr)}&${common}`, { signal: ctl.signal }) : null,
-            ]);
-            const err = (vis && vis.error) || (spk && spk.error);
-            let results;
-            if (vis && spk) results = rrfMerge(vis.results || [], spk.results || []);
-            else results = (vis || spk).results;
-
-            if (results) {
-                show(results);
-                const mode = vis && spk ? 'Query + ASR' : (spk ? 'ASR' : 'Query');
-                say(`${results.length} results (${mode})${vf ? `, filter: ${vf}` : ''}${results.length ? '' : (err ? ` - ${err}` : '')}`);
-            } else {
-                say(err || 'No results.');
+        rocchioToggleBtn.addEventListener('click', () => {
+            isRocchioMode = !isRocchioMode;
+            rocchioToggleBtn.classList.toggle('rocchio-active', isRocchioMode);
+            if (!isRocchioMode) {
+                document.querySelectorAll('.image-card').forEach(c => {
+                    c.classList.remove('rocchio-positive', 'rocchio-negative');
+                });
             }
-        } catch (e) {
-            if (e.name !== 'AbortError') say('Could not reach the server.');
+            updateUIState();
+        });
+
+        function updateRocchioStats() {
+            rocchioStats.textContent = `D+=${rocchioPositivePaths.length} D−=${rocchioNegativePaths.length}`;
         }
-    }
 
-    async function doTrake() {
-        const raws = [1, 2, 3, 4].map((i) => $(`ev${i}`).value.trim());
-        const active = raws.filter(Boolean).length;
-        if (!active) { say('Type at least one event first.'); return; }
+        rocchioSearchBtn.addEventListener('click', performRocchioSearch);
+        rocchioResetBtn.addEventListener('click', () => {
+            rocchioPositivePaths = [];
+            rocchioNegativePaths = [];
+            lastQueryVector = null;
+            document.querySelectorAll('.image-card').forEach(c => {
+                c.classList.remove('rocchio-positive', 'rocchio-negative');
+            });
+            updateRocchioStats();
+            statusBar.textContent = '🎯 Rocchio đã reset. D+/D− đã xoá.';
+        });
 
-        try {
-            if ($('autoTranslate').checked) say('Translating events and context...');
-            const ctxRaw = $('context').value.trim();
-            const [e1, e2, e3, e4, ctx] = await Promise.all([...raws, ctxRaw].map(translate));
-            say('TRAKE: aligning events in time...');
-            const data = await getJson(`${API_BASE}/api/search/trake`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    trek1: e1, trek2: e2, trek3: e3, trek4: e4,
+        async function performRocchioSearch() {
+            if (rocchioPositivePaths.length === 0 && rocchioNegativePaths.length === 0) {
+                statusBar.textContent = '⚠️ Rocchio: chưa chọn D+ hoặc D−. Bấm +/− trên ảnh trước.';
+                return;
+            }
+            statusBar.textContent = '⏳ Rocchio: đang tính lại kết quả trong không gian kép PE-Core + SigLIP2...';
+            const t0 = performance.now();
+            const fp = getFusionParams();
+            try {
+                let qText = queryInput.value.trim();
+                if (qText && autoTranslateCheckbox.checked) {
+                    qText = await translateIfNeeded(qText);
+                }
+                const body = {
+                    prompt: qText,
+                    query_vector: lastQueryVector || null,
+                    positive_paths: rocchioPositivePaths,
+                    negative_paths: rocchioNegativePaths,
+                    alpha: 1.0,
+                    beta: 0.75,
+                    gamma: 0.15,
+                    top_k: 50,
+                    embedding_type: primaryMode === 'asr' ? 'asr' : 'semantic',
+                    video_filter: getVideoFilter(),
+                    fusion_method: fp.fusion_method,
+                    w_pe: fp.w_pe,
+                };
+                const res  = await fetch(`${API_BASE}/api/search/rocchio`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.results) {
+                    renderGallery(data.results);
+                    if (data.rocchio_vector) lastQueryVector = data.rocchio_vector;
+                    const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+                    const st = data.stats || {};
+                    statusBar.textContent =
+                        `🎯 Rocchio xong ${elapsed}s — ${data.results.length} kết quả ` +
+                        `(D+ matched ${st.positive_found ?? '?'}, D− matched ${st.negative_found ?? '?'})`;
+                }
+            } catch {
+                statusBar.textContent = '❌ Lỗi Rocchio search.';
+            }
+        }
+
+        clearAllBtn.addEventListener('click', () => {
+            primaryMode             = 'semantic';
+            isVqaCombined           = false;
+            isRocchioMode           = false;
+            dresSubmissionType      = 'KIS';
+            rocchioPositivePaths    = [];
+            rocchioNegativePaths    = [];
+            lastQueryVector         = null;
+            trakeSelectedFrames     = [];
+            trakeQueueDetails       = [];
+            currentSelectedCardItem = null;
+            currentSelectedFrameData = null;
+            seqVideoName.value      = '';
+            seqFrameId.value        = '';
+            vqaInputVal.value       = '';
+            submitVideoNameInput.value = '';
+            submitStartTimeInput.value = '';
+            submitEndTimeInput.value   = '';
+            const kisRadio = document.getElementById('submitTypeKIS');
+            if (kisRadio) kisRadio.checked = true;
+            ['trakeInput1','trakeInput2','trakeInput3','trakeInput4','trakeContext'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            ['trakeStart1','trakeStart2','trakeStart3','trakeStart4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            queryInput.value = '';
+            renderTrakeQueuePanel();
+            lookupPreviewImg.style.display = 'none';
+            selectedLookupFile      = null;
+            document.getElementById('timelineFilmstrip').innerHTML =
+                '<span style="font-size: 0.75rem; color: #64748b;">(Chọn một frame bên trái để tải timeline lân cận)</span>';
+            document.querySelectorAll('.tab-btn:not(.clear-btn):not(#rocchioToggleBtn)')
+                .forEach(b => b.classList.remove('active', 'vqa-active'));
+            rocchioToggleBtn.classList.remove('rocchio-active');
+            document.querySelector('[data-mode="semantic"]').classList.add('active');
+            document.querySelectorAll('.image-card')
+                .forEach(c => c.classList.remove('trake-locked', 'selected', 'rocchio-positive', 'rocchio-negative'));
+            resultGallery.classList.remove('rocchio-mode');
+            updateRocchioStats();
+            updateUIState();
+        });
+
+        dropZone.addEventListener('click', () => { dropZone.focus(); lookupImageInput.click(); });
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.background = '#1e293b'; });
+        dropZone.addEventListener('dragleave', () => { dropZone.style.background = '#0f172a'; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.style.background = '#0f172a';
+            if (e.dataTransfer.files?.[0]) handleSelectedImage(e.dataTransfer.files[0]);
+        });
+        lookupImageInput.addEventListener('change', (e) => {
+            if (e.target.files?.[0]) handleSelectedImage(e.target.files[0]);
+        });
+
+        function handleSelectedImage(file) {
+            selectedLookupFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => { lookupPreviewImg.src = e.target.result; lookupPreviewImg.style.display = 'block'; };
+            reader.readAsDataURL(file);
+        }
+
+        window.addEventListener('paste', async (e) => {
+            const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type?.startsWith('image/')) {
+                    const imageFile = item.getAsFile();
+                    if (imageFile && lookupBox.style.display === 'flex') {
+                        e.preventDefault();
+                        handleSelectedImage(imageFile);
+                        statusBar.textContent = '📋 Đã dán ảnh (Ctrl+V) vào phần Tra cứu!';
+                    }
+                    break;
+                }
+            }
+        });
+
+        function formatSecondsToTimecode(seconds) {
+            seconds = Math.max(0, Number(seconds) || 0);
+            const hh  = Math.floor(seconds / 3600);
+            const mm  = Math.floor((seconds % 3600) / 60);
+            const ss  = Math.floor(seconds % 60);
+            const mmm = Math.floor((seconds % 1) * 1000);
+            const pad = (n, len = 2) => String(n).padStart(len, '0');
+            return `${pad(hh)}:${pad(mm)}:${pad(ss)}:${pad(mmm, 3)}`;
+        }
+
+        function formatSecondsToShort(seconds) {
+            seconds = Math.max(0, Number(seconds) || 0);
+            return `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(Math.floor(seconds % 60)).padStart(2,'0')}`;
+        }
+
+        function formatSecondsToPreciseTime(seconds) {
+            seconds = Math.max(0, Number(seconds) || 0);
+            const mm  = Math.floor(seconds / 60);
+            const ss  = Math.floor(seconds % 60);
+            const mmm = Math.round((seconds % 1) * 1000);
+            return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}:${String(mmm).padStart(3, '0')}`;
+        }
+
+        function parseTimeInputToMs(raw) {
+            if (raw === null || raw === undefined) return null;
+            const text = String(raw).trim().toLowerCase();
+            if (!text) return null;
+
+            let m = text.match(/^(\d+)'(\d+(?:\.\d+)?)s?$/);
+            if (m) {
+                return Math.round((parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000);
+            }
+            m = text.match(/^(\d+):(\d{1,2}):(\d{1,2}):(\d{1,3})$/);
+            if (m) {
+                return (parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10)) * 1000 + parseInt(m[4].padEnd(3, '0'), 10);
+            }
+            m = text.match(/^(\d+):(\d{1,2}):(\d{1,3})$/);
+            if (m) {
+                const a = parseInt(m[1], 10), b = parseInt(m[2], 10), cRaw = m[3];
+                if (cRaw.length === 3) return (a * 60 + b) * 1000 + parseInt(cRaw, 10);
+                return (a * 3600 + b * 60 + parseInt(cRaw, 10)) * 1000;
+            }
+            m = text.match(/^(\d+):(\d{1,2}):(\d{1,2}\.\d+)$/);
+            if (m) {
+                return Math.round((parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseFloat(m[3])) * 1000);
+            }
+            m = text.match(/^(\d+):(\d{1,2}(?:\.\d+)?)$/);
+            if (m) {
+                return Math.round((parseInt(m[1], 10) * 60 + parseFloat(m[2])) * 1000);
+            }
+            const num = parseFloat(text);
+            if (!isNaN(num)) {
+                return num >= 10000 ? Math.round(num) : Math.round(num * 1000);
+            }
+            return null;
+        }
+
+        function updateSubmitPanelFromFrame(frameData) {
+            if (!frameData) return;
+            submitVideoNameInput.value = frameData.video_name || '';
+            if (dresSubmissionType !== 'TRAKE' && frameData.pts_time != null) {
+                submitStartTimeInput.value = String(Math.round(Number(frameData.pts_time) * 1000));
+            }
+            updateSubmitTypeBadge();
+        }
+
+        function renderTrakeQueuePanel() {
+            trakeCountBadgeText();
+            if (dresSubmissionType === 'TRAKE') {
+                const slots = ['trakeStart1', 'trakeStart2', 'trakeStart3', 'trakeStart4'];
+                slots.forEach((id, i) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    el.value = trakeQueueDetails[i] ? formatSecondsToPreciseTime(trakeQueueDetails[i].pts_time) : '';
+                });
+            }
+            if (trakeQueueDetails.length > 0) {
+                submitVideoNameInput.value = trakeQueueDetails[0].video_name || '';
+            }
+            if (trakeQueueDetails.length === 0) {
+                trakeQueuePanel.style.display = 'none';
+                trakeQueuePanel.innerHTML = '';
+                syncSubmitFormVisibility();
+                return;
+            }
+            trakeQueuePanel.style.display = 'block';
+            trakeQueuePanel.innerHTML =
+                `📌 TraKE (${trakeQueueDetails.length}/4) — video: <b>${trakeQueueDetails[0].video_name}</b><br>` +
+                trakeQueueDetails.map((f, i) =>
+                    `<div class="trake-queue-item"><span>#${i + 1} · frame ${f.frame_id}</span><span>${formatSecondsToPreciseTime(f.pts_time)} → start=end</span></div>`
+                ).join('');
+            syncSubmitFormVisibility();
+        }
+
+        function trakeCountBadgeText() {
+            if (trakeQueueDetails.length > 0) {
+                statusBar.textContent = `⏱️ TraKE đã chốt ${trakeQueueDetails.length}/4 frame: [${trakeSelectedFrames.join(', ')}]`;
+            }
+        }
+
+        function getFilename(imagePath) {
+            if (!imagePath) return 'unknown';
+            return imagePath.split(/[/\\]/).pop();
+        }
+
+        function seekVideoToKeyframe(item) {
+            if (!item.video_name) return;
+            const videoUrl = `${API_BASE}/api/video?video_name=${encodeURIComponent(item.video_name)}`;
+            const targetSeconds = Number(item.pts_time) || 0;
+            const doSeek = () => {
+                try { detailVideo.currentTime = targetSeconds; detailVideo.muted = false; detailVideo.play().catch(() => {}); } catch {}
+            };
+            if ((detailVideoSource.getAttribute('src') || '').includes(encodeURIComponent(item.video_name))) {
+                doSeek();
+            } else {
+                detailVideoSource.src = videoUrl;
+                detailVideo.load();
+                detailVideo.onloadedmetadata = doSeek;
+            }
+        }
+
+        async function loadTimelineFilmstrip(videoName, frameId) {
+            const tc = document.getElementById('timelineFilmstrip');
+            tc.innerHTML = `<span style="font-size: 0.75rem; color: #38bdf8;">⏳ Đang tải timeline...</span>`;
+            try {
+                const res  = await fetch(`${API_BASE}/api/search/sequential-frames?video_name=${encodeURIComponent(videoName)}&center_frame_id=${encodeURIComponent(frameId)}`);
+                const data = await res.json();
+                if (data.results?.length > 0) {
+                    tc.innerHTML = '';
+                    const sorted = [...data.results].sort((a, b) => {
+                        const getNum = p => parseInt(getFilename(p).split('.')[0], 10) || 0;
+                        return getNum(a.image_path) - getNum(b.image_path);
+                    });
+                    const cleanCenter = String(frameId).replace(/^0+/, '');
+
+                    const fragment = document.createDocumentFragment();
+                    sorted.forEach(tItem => {
+                        const img      = document.createElement('img');
+                        const tImgUrl  = `${API_BASE}/api/image?path=${encodeURIComponent(tItem.image_path)}&w=240`;
+                        const tFullUrl = `${API_BASE}/api/image?path=${encodeURIComponent(tItem.image_path)}`;
+                        img.src      = tImgUrl;
+                        img.loading  = 'lazy';
+                        img.decoding = 'async';
+                        img.style.cssText = 'height:55px;border-radius:4px;cursor:pointer;border:1px solid #334155;flex-shrink:0;';
+                        const frameNum = parseInt(getFilename(tItem.image_path).split('.')[0], 10) || 0;
+                        if (String(frameNum) === cleanCenter) {
+                            img.style.borderColor = '#60a5fa';
+                            img.style.borderWidth = '2.5px';
+                        }
+                        img.title = `Frame: ${tItem.frame_id} | Time: ${formatSecondsToShort(tItem.pts_time)}`;
+                        img.addEventListener('click', () => {
+                            previewPlaceholder.style.display = 'none';
+                            detailImg.src = tFullUrl;
+                            detailImg.style.display = 'block';
+                            document.getElementById('metaFrameId').textContent = `#${tItem.frame_id ?? '-----'}`;
+                            document.getElementById('metaTime').textContent    = formatSecondsToTimecode(tItem.pts_time);
+                            document.getElementById('metaPath').textContent    = tItem.image_path;
+                            seekVideoToKeyframe(tItem);
+                            seqVideoName.value = tItem.video_name;
+                            seqFrameId.value   = String(frameNum);
+                            tc.querySelectorAll('img').forEach(el => { el.style.borderWidth = '1px'; el.style.borderColor = '#334155'; });
+                            img.style.borderWidth = '2.5px';
+                            img.style.borderColor = '#60a5fa';
+
+                            currentSelectedCardItem = null;
+                            currentSelectedFrameData = {
+                                video_name: tItem.video_name,
+                                frame_id: String(tItem.frame_id ?? frameNum),
+                                pts_time: tItem.pts_time,
+                                image_path: tItem.image_path,
+                            };
+                            updateSubmitPanelFromFrame(currentSelectedFrameData);
+
+                            document.querySelectorAll('.image-card').forEach(card => {
+                                const ci = card.dataset.path;
+                                if (ci === tItem.image_path) {
+                                    document.querySelectorAll('.image-card').forEach(c => { if (!c.classList.contains('trake-locked')) c.classList.remove('selected'); });
+                                    card.classList.add('selected');
+                                    currentSelectedCardItem = { cardElement: card, frameId: String(tItem.frame_id ?? frameNum) };
+                                }
+                            });
+                        });
+                        fragment.appendChild(img);
+                    });
+                    tc.appendChild(fragment);
+                } else {
+                    tc.innerHTML = `<span style="font-size: 0.75rem; color: #ef4444;">Không tìm thấy ảnh lân cận</span>`;
+                }
+            } catch {
+                tc.innerHTML = `<span style="font-size: 0.75rem; color: #ef4444;">Lỗi kết nối</span>`;
+            }
+        }
+
+        function renderGallery(results) {
+            currentGalleryItems = results;
+            const fragment = document.createDocumentFragment();
+
+            results.forEach((item, idx) => {
+                const card = cardTemplate.content.firstElementChild.cloneNode(true);
+                card.dataset.idx = idx;
+                card.dataset.path = item.image_path || '';
+
+                const imgUrl   = `${API_BASE}/api/image?path=${encodeURIComponent(item.image_path)}&w=360`;
+                const filename = getFilename(item.image_path);
+                const stem     = filename.replace(/\.[^/.]+$/, '');
+                const cleanId  = String(item.frame_id ?? '').replace('#', '').trim();
+
+                if (primaryMode === 'trake' && trakeSelectedFrames.includes(cleanId)) {
+                    card.classList.add('trake-locked');
+                }
+                if (isRocchioMode) {
+                    if (rocchioPositivePaths.includes(item.image_path)) card.classList.add('rocchio-positive');
+                    else if (rocchioNegativePaths.includes(item.image_path)) card.classList.add('rocchio-negative');
+                }
+
+                const evTag = (item.event_index !== undefined && item.event_index !== null) ? `E${item.event_index + 1} · ` : '';
+                card.querySelector('.score-badge').textContent = `🎯 ${evTag}${item.score ?? 0}`;
+
+                const img = card.querySelector('img');
+                img.src = imgUrl;
+                img.alt = filename;
+                if (item.text) card.title = item.text;
+
+                card.querySelector('.timestamp-badge').textContent = formatSecondsToShort(item.pts_time);
+
+                const info = card.querySelector('.card-info');
+                const label = item.video_name ? `${item.video_name} · #${cleanId} (${stem})` : stem;
+                info.title = item.text ? `${label} — ${item.text}` : label;
+                info.textContent = label;
+
+                fragment.appendChild(card);
+            });
+
+            resultGallery.replaceChildren(fragment);
+        }
+
+        resultGallery.addEventListener('click', (e) => {
+            const card = e.target.closest('.image-card');
+            if (!card) return;
+            const item = currentGalleryItems[Number(card.dataset.idx)];
+            if (!item) return;
+
+            const posBtn = e.target.closest('.rocchio-btn-pos');
+            const negBtn = e.target.closest('.rocchio-btn-neg');
+
+            if (posBtn) {
+                e.stopPropagation();
+                const path = item.image_path;
+                if (rocchioPositivePaths.includes(path)) {
+                    rocchioPositivePaths = rocchioPositivePaths.filter(p => p !== path);
+                    card.classList.remove('rocchio-positive');
+                } else {
+                    rocchioPositivePaths.push(path);
+                    rocchioNegativePaths = rocchioNegativePaths.filter(p => p !== path);
+                    card.classList.add('rocchio-positive');
+                    card.classList.remove('rocchio-negative');
+                }
+                updateRocchioStats();
+                return;
+            }
+            if (negBtn) {
+                e.stopPropagation();
+                const path = item.image_path;
+                if (rocchioNegativePaths.includes(path)) {
+                    rocchioNegativePaths = rocchioNegativePaths.filter(p => p !== path);
+                    card.classList.remove('rocchio-negative');
+                } else {
+                    rocchioNegativePaths.push(path);
+                    rocchioPositivePaths = rocchioPositivePaths.filter(p => p !== path);
+                    card.classList.add('rocchio-negative');
+                    card.classList.remove('rocchio-positive');
+                }
+                updateRocchioStats();
+                return;
+            }
+
+            if (trakeSelectedFrames.includes(String(item.frame_id ?? '').replace('#', '').trim())) return;
+
+            const imgUrl  = `${API_BASE}/api/image?path=${encodeURIComponent(item.image_path)}`;
+            const cleanId = String(item.frame_id ?? '').replace('#', '').trim();
+
+            previewPlaceholder.style.display = 'none';
+            detailImg.src = imgUrl;
+            detailImg.style.display = 'block';
+
+            document.getElementById('metaFrameId').textContent = `#${item.frame_id ?? '-----'}`;
+            document.getElementById('metaTime').textContent    = formatSecondsToTimecode(item.pts_time);
+            document.getElementById('metaPath').textContent    = item.image_path || getFilename(item.image_path);
+
+            seekVideoToKeyframe(item);
+
+            currentSelectedCardItem = { cardElement: card, frameId: cleanId };
+            currentSelectedFrameData = { video_name: item.video_name, frame_id: cleanId, pts_time: item.pts_time, image_path: item.image_path };
+            updateSubmitPanelFromFrame(currentSelectedFrameData);
+
+            if (item.video_name && item.image_path) {
+                seqVideoName.value = item.video_name;
+                const fidVal       = getFilename(item.image_path).split('.')[0];
+                seqFrameId.value   = fidVal;
+                loadTimelineFilmstrip(item.video_name, fidVal);
+            }
+            document.querySelectorAll('.image-card').forEach(c => { if (!c.classList.contains('trake-locked')) c.classList.remove('selected'); });
+            card.classList.add('selected');
+        });
+
+        confirmTrakeFrameBtn.addEventListener('click', () => {
+            if (!currentSelectedFrameData) { alert('Vui lòng bấm chọn một khung hình (lưới kết quả hoặc timeline) trước khi thêm vào TraKE!'); return; }
+            if (trakeQueueDetails.length >= 4) { alert('Bạn đã chọn tối đa 4 khung hình cho TraKE!'); return; }
+
+            const { video_name, frame_id, pts_time } = currentSelectedFrameData;
+            if (trakeSelectedFrames.includes(frame_id)) { alert('Khung hình này đã được chọn, không được chọn trùng!'); return; }
+            if (trakeQueueDetails.length > 0 && trakeQueueDetails[0].video_name !== video_name) {
+                alert(`Tất cả các frame TraKE phải cùng 1 video! (đang chốt cho video "${trakeQueueDetails[0].video_name}")`);
+                return;
+            }
+
+            trakeSelectedFrames.push(frame_id);
+            trakeQueueDetails.push({ video_name, frame_id, pts_time });
+
+            if (currentSelectedCardItem && currentSelectedCardItem.frameId === frame_id) {
+                currentSelectedCardItem.cardElement.classList.remove('selected');
+                currentSelectedCardItem.cardElement.classList.add('trake-locked');
+            }
+            currentSelectedCardItem  = null;
+            currentSelectedFrameData = null;
+            renderTrakeQueuePanel();
+        });
+
+        backTrakeFrameBtn.addEventListener('click', () => {
+            if (trakeSelectedFrames.length === 0) { alert('Chưa có khung hình nào được xác nhận!'); return; }
+            trakeSelectedFrames.pop();
+            trakeQueueDetails.pop();
+            document.querySelectorAll('.image-card').forEach(card => card.classList.remove('trake-locked'));
+            renderTrakeQueuePanel();
+            statusBar.textContent = `⏱️ Đã hủy frame cuối. TraKE: [${trakeSelectedFrames.join(', ')}]`;
+        });
+
+        async function loadRandomKeyframes() {
+            try {
+                const res  = await fetch(`${API_BASE}/api/random?limit=24`);
+                const data = await res.json();
+                if (data.results) renderGallery(data.results);
+            } catch {}
+        }
+
+        async function performSearch() {
+            let prompt = queryInput.value.trim();
+            if (!prompt) return;
+
+            if (currentSearchController) currentSearchController.abort();
+            const controller = new AbortController();
+            currentSearchController = controller;
+
+            try {
+                if (autoTranslateCheckbox.checked && primaryMode !== 'asr') {
+                    statusBar.textContent = '⏳ Đang dịch VI → EN (Gemini)...';
+                    prompt = await translateIfNeeded(prompt);
+                }
+                const vf = getVideoFilter();
+                const fp = getFusionParams();
+
+                statusBar.textContent = '⏳ Đang tìm kiếm...';
+                let endpoint = 'search';
+                if (primaryMode === 'asr') endpoint = 'search-asr';
+                else if (primaryMode === 'semantic+asr') endpoint = 'search/semantic+asr';
+                else if (primaryMode === 'semantic+ocr') endpoint = 'search/semantic+ocr';
+
+                const params = new URLSearchParams({
+                    prompt,
+                    top_k: '50',
+                    video_filter: vf,
+                    fusion_method: fp.fusion_method,
+                    w_pe: String(fp.w_pe),
+                });
+                const url = `${API_BASE}/api/${endpoint}?${params.toString()}`;
+                const res  = await fetch(url, { signal: controller.signal });
+                const data = await res.json();
+
+                if (data.results) {
+                    renderGallery(data.results);
+                    lastQueryVector = null;
+                    statusBar.textContent = `✅ ${data.results.length} kết quả [${fp.fusion_method} w=${fp.w_pe}] ${vf ? '(filter: ' + vf + ')' : ''}`;
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+                alert('❌ Lỗi kết nối tới Server.');
+            }
+        }
+
+        async function performImageLookup() {
+            if (!selectedLookupFile) { alert('Vui lòng chọn ảnh!'); return; }
+            const fp = getFusionParams();
+            const formData = new FormData();
+            formData.append('file', selectedLookupFile);
+            try {
+                statusBar.textContent = '⏳ Đang tải ảnh lên và tra cứu...';
+                const res  = await fetch(`${API_BASE}/api/lookup/image?fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.results?.length > 0) {
+                    renderGallery(data.results);
+                    statusBar.textContent = data.match_type === 'exact'
+                        ? '✅ Khớp CHÍNH XÁC 100% (SHA-256).'
+                        : `⚠️ Không khớp hash — ${data.results.length} kết quả GẦN GIỐNG NHẤT.`;
+                } else {
+                    alert('Không tra cứu được keyframe phù hợp.');
+                }
+            } catch {
+                alert('❌ Lỗi kết nối khi tra cứu ảnh.');
+            }
+        }
+        searchLookupImgBtn.addEventListener('click', performImageLookup);
+
+        async function performTrakeSearch() {
+            let t1 = document.getElementById('trakeInput1').value.trim();
+            let t2 = document.getElementById('trakeInput2').value.trim();
+            let t3 = document.getElementById('trakeInput3').value.trim();
+            let t4 = document.getElementById('trakeInput4').value.trim();
+            let ctx = document.getElementById('trakeContext').value.trim();
+
+            if (!t1 && !t2 && !t3 && !t4) { alert('Vui lòng nhập ít nhất một sự kiện!'); return; }
+
+            try {
+                if (autoTranslateCheckbox.checked) {
+                    statusBar.textContent = '⏳ Đang dịch TraKE VI → EN (Gemini)...';
+                    [t1, t2, t3, t4, ctx] = await Promise.all([
+                        translateIfNeeded(t1), translateIfNeeded(t2),
+                        translateIfNeeded(t3), translateIfNeeded(t4),
+                        translateIfNeeded(ctx),
+                    ]);
+                }
+                const fp = getFusionParams();
+                statusBar.textContent = `⏳ TraKE (${fp.search_mode.toUpperCase()} / ${fp.agg} / ${fp.fusion_method} w=${fp.w_pe})...`;
+                const body = {
+                    trek1: t1, trek2: t2, trek3: t3, trek4: t4,
                     context: ctx,
-                    top_k: TRAKE_TOP_K,
-                    video_filter: videoFilter(),
-                }),
-            });
-            if (data.results) {
-                show(data.results, { chain: active });
-                const sequenceCount = data.sequences?.length || Math.floor(data.results.length / active);
-                say(data.results.length
-                    ? `TRAKE: ${sequenceCount} sequence(s), ${active} frames each`
-                    : 'TRAKE: no video contains all events in order within 300 seconds.');
-            } else {
-                say(data.error || 'No TRAKE results.');
+                    top_k: 20,
+                    video_filter: getVideoFilter(),
+                    event_min_score: 0,
+                    fusion_method: fp.fusion_method,
+                    w_pe: fp.w_pe,
+                    search_mode: fp.search_mode,
+                    agg: fp.agg,
+                    lambda_span: fp.lambda_span,
+                    max_span: fp.max_span,
+                };
+                const res  = await fetch(`${API_BASE}/api/search/trake`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json();
+                if (data.results) {
+                    renderGallery(data.results);
+                    statusBar.textContent = `🚀 TraKE: ${data.sequences?.length ?? 0} chuỗi (${data.results.length} keyframe)`;
+                } else {
+                    alert('Không tìm thấy kết quả TraKE.');
+                }
+            } catch {
+                alert('❌ Lỗi kết nối Server TraKE.');
             }
-        } catch { say('Could not reach the server.'); }
-    }
+        }
+        searchTrakeBtn.addEventListener('click', performTrakeSearch);
 
-    async function doLookup() {
-        if (!refFile) { say('Choose, drop or paste a reference image first.'); return; }
-        const form = new FormData();
-        form.append('file', refFile);
-        say('Looking up image...');
-        try {
-            const data = await getJson(`${API_BASE}/api/lookup/image`, { method: 'POST', body: form });
-            if (data.results?.length) {
-                show(data.results);
-                say(data.match_type === 'exact'
-                    ? 'Exact match (SHA-256).'
-                    : `No hash match. ${data.results.length} closest frames.`);
+        document.getElementById('saveCsvBtn').addEventListener('click', async () => {
+            const filenameInput = document.getElementById('csvFilenameInput').value.trim();
+            const metaPathText  = document.getElementById('metaPath').textContent.trim();
+            const vqaVal        = vqaInputVal.value.trim();
+
+            if (!filenameInput) { alert('Vui lòng nhập tên file CSV!'); return; }
+            if (!metaPathText || metaPathText === '---') { alert('Vui lòng chọn ít nhất một Keyframe!'); return; }
+
+            const videoName = submitVideoNameInput.value.trim() || metaPathText.split(/[/\\]/)[0];
+            let frameIdParam = '';
+            const submissionType = resolveSubmissionType();
+            const csvModeMap = { TRAKE: 'trake', QA: 'vqa', KIS: 'semantic' };
+            const activeMode = csvModeMap[submissionType] || 'semantic';
+
+            if (activeMode === 'trake') {
+                if (trakeSelectedFrames.length === 0) { alert('Vui lòng xác nhận các frame TraKE trước!'); return; }
+                frameIdParam = trakeSelectedFrames.join(',');
             } else {
-                say('No matching keyframe found.');
+                frameIdParam = document.getElementById('metaFrameId').textContent.replace('#', '').trim();
             }
-        } catch { say('Could not reach the server.'); }
-    }
 
-    async function loadRandom() {
+            try {
+                const url  = `${API_BASE}/api/submit-csv?mode=${activeMode}&video_name=${encodeURIComponent(videoName)}&frame_id=${encodeURIComponent(frameIdParam)}&filename=${encodeURIComponent(filenameInput)}&vqa_answer=${encodeURIComponent(vqaVal)}`;
+                const res  = await fetch(url, { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'success') {
+                    alert(`✅ Lưu thành công: ${filenameInput}.csv (mode: ${submissionType})`);
+                    if (activeMode === 'trake') {
+                        trakeSelectedFrames = [];
+                        trakeQueueDetails = [];
+                        renderTrakeQueuePanel();
+                        document.querySelectorAll('.image-card').forEach(c => c.classList.remove('trake-locked'));
+                    }
+                } else {
+                    alert(`❌ Lỗi: ${data.message}`);
+                }
+            } catch {
+                alert('❌ Không thể kết nối Server.');
+            }
+        });
+
+        // ==========================================================
+        // 📤 NỘP BÀI QUA DRES API
+        // ==========================================================
+        const dresBaseUrlInput   = document.getElementById('dresBaseUrl');
+        const dresUsernameInput  = document.getElementById('dresUsername');
+        const dresPasswordInput  = document.getElementById('dresPassword');
+        const dresLoginBtn       = document.getElementById('dresLoginBtn');
+        const dresLoginStatus    = document.getElementById('dresLoginStatus');
+        const dresEvalSelect     = document.getElementById('dresEvalSelect');
+        const dresSubmitStatus   = document.getElementById('dresSubmitStatus');
+        const submitDresBtn      = document.getElementById('submitDresBtn');
+
         try {
-            const data = await getJson(`${API_BASE}/api/random?limit=24`);
-            if (data.results) { show(data.results); say('Random keyframes. Enter a query to search.'); }
-        } catch { say('Server not reachable at ' + API_BASE); }
-    }
+            dresBaseUrlInput.value  = localStorage.getItem('dres_base_url') || 'https://eventretrieval.one/api/v2';
+            dresUsernameInput.value = localStorage.getItem('dres_username') || '';
+        } catch {}
 
-    function doReset() {
-        ['query', 'asr', 'include', 'context', 'ev1', 'ev2', 'ev3', 'ev4'].forEach((id) => { $(id).value = ''; });
-        setRef(null);
-        loadRandom();
-    }
-
-    $('searchBtn').addEventListener('click', doSearch);
-    $('trakeBtn').addEventListener('click', doTrake);
-    $('lookupBtn').addEventListener('click', doLookup);
-    $('resetBtn').addEventListener('click', doReset);
-    ['query', 'asr', 'include'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); }));
-    ['context', 'ev1', 'ev2', 'ev3', 'ev4'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') doTrake(); }));
-
-    // ---------- reference image ----------
-    function setRef(file) {
-        refFile = file || null;
-        const thumb = $('refThumb');
-        if (thumb.dataset.url) { URL.revokeObjectURL(thumb.dataset.url); delete thumb.dataset.url; }
-        if (refFile) {
-            const url = URL.createObjectURL(refFile);
-            thumb.src = url;
-            thumb.dataset.url = url;
-            $('refPick').textContent = refFile.name || 'Pasted image';
-        } else {
-            thumb.removeAttribute('src');
-            $('refFile').value = '';
-            $('refPick').textContent = 'Choose, drop or paste';
+        if (dresSessionId) {
+            dresLoginStatus.textContent = '⏳ Đang kiểm tra Session ID đã lưu...';
+            loadDresEvaluations(dresBaseUrlInput.value.trim(), dresSessionId);
         }
-        thumb.hidden = !refFile;
-        $('refClear').hidden = !refFile;
-    }
-    $('refPick').addEventListener('click', () => $('refFile').click());
-    $('refFile').addEventListener('change', (e) => { if (e.target.files[0]) setRef(e.target.files[0]); });
-    $('refClear').addEventListener('click', () => setRef(null));
-    const refBox = $('refBox');
-    refBox.addEventListener('dragover', (e) => { e.preventDefault(); refBox.classList.add('dragover'); });
-    refBox.addEventListener('dragleave', () => refBox.classList.remove('dragover'));
-    refBox.addEventListener('drop', (e) => {
-        e.preventDefault();
-        refBox.classList.remove('dragover');
-        const f = e.dataTransfer.files[0];
-        if (f && f.type.startsWith('image/')) setRef(f);
-    });
-    window.addEventListener('paste', (e) => {
-        const file = [...(e.clipboardData?.files || [])].find((f) => f.type.startsWith('image/'));
-        if (file) setRef(file);
-    });
 
-    // ---------- DRES ----------
-    const dresMsg = (t) => { $('dresMsg').textContent = t; };
+        dresLoginBtn.addEventListener('click', async () => {
+            const baseUrl  = dresBaseUrlInput.value.trim();
+            const username = dresUsernameInput.value.trim();
+            const password = dresPasswordInput.value;
+            if (!baseUrl || !username || !password) {
+                dresLoginStatus.textContent = '⚠️ Vui lòng nhập đủ Base URL / Username / Password.';
+                return;
+            }
+            dresLoginStatus.textContent = '⏳ Đang đăng nhập...';
+            try {
+                const res  = await fetch(`${API_BASE}/api/dres/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ base_url: baseUrl, username, password }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.sessionId) {
+                    throw new Error(data.description || 'Đăng nhập thất bại.');
+                }
+                dresSessionId = data.sessionId;
+                try {
+                    localStorage.setItem('dres_base_url', baseUrl);
+                    localStorage.setItem('dres_username', username);
+                    localStorage.setItem('dres_session_id', dresSessionId);
+                } catch {}
+                dresLoginStatus.textContent = '✅ Đăng nhập thành công. Đang tải evaluation...';
+                await loadDresEvaluations(baseUrl, dresSessionId);
+                const loginBox = document.getElementById('dresLoginDetails');
+                if (loginBox) loginBox.open = false;
+            } catch (err) {
+                dresLoginStatus.textContent = `❌ ${err.message}`;
+            }
+        });
 
-    $('dresToggle').addEventListener('click', () => {
-        const pop = $('dresPop');
-        pop.hidden = !pop.hidden;
-        $('dresToggle').setAttribute('aria-expanded', String(!pop.hidden));
-    });
+        async function loadDresEvaluations(baseUrl, session) {
+            try {
+                const res  = await fetch(`${API_BASE}/api/dres/evaluations?base_url=${encodeURIComponent(baseUrl)}&session=${encodeURIComponent(session)}`);
+                const data = await res.json();
+                const active = (Array.isArray(data) ? data : []).filter(e => e.status === 'ACTIVE');
+                if (active.length === 0) {
+                    dresLoginStatus.textContent = '⚠️ Không tìm thấy evaluation đang ACTIVE.';
+                    return;
+                }
+                dresEvalSelect.innerHTML = '';
+                active.forEach(ev => {
+                    const opt = document.createElement('option');
+                    opt.value = ev.id;
+                    opt.textContent = `${ev.name} (${ev.id})`;
+                    dresEvalSelect.appendChild(opt);
+                });
+                dresEvalSelect.style.display = 'block';
+                dresEvaluationId = dresEvalSelect.value;
+                dresLoginStatus.textContent = `✅ Sẵn sàng nộp bài — evaluation: ${dresEvalSelect.selectedOptions[0].textContent}`;
+                if (dresEvaluationId) startDresTaskPolling();
+            } catch (err) {
+                dresLoginStatus.textContent = `❌ Lỗi tải evaluation: ${err.message}`;
+            }
+        }
+        dresEvalSelect.addEventListener('change', () => { dresEvaluationId = dresEvalSelect.value; startDresTaskPolling(); });
 
-    try {
-        $('dresUser').value = localStorage.getItem('dres_username') || '';
-        dresSession = sessionStorage.getItem('dres_session');
-    } catch { /* storage unavailable */ }
+        function resolveSubmissionType() {
+            if (dresSubmissionType === 'QA' && !vqaInputVal.value.trim()) return 'KIS';
+            return dresSubmissionType;
+        }
 
-    async function loadEvaluations() {
-        try {
-            const data = await getJson(`${API_BASE}/api/dres/evaluations?base_url=${enc($('dresUrl').value.trim())}&session=${enc(dresSession)}`);
-            const active = (Array.isArray(data) ? data : []).filter((e) => e.status === 'ACTIVE');
-            if (!active.length) { dresMsg('No ACTIVE evaluation found.'); return; }
-            const sel = $('dresEval');
-            sel.replaceChildren(...active.map((ev) => Object.assign(document.createElement('option'), { value: ev.id, textContent: ev.name })));
-            sel.hidden = false;
-            dresEvalId = sel.value;
-            dresMsg(`Ready: ${sel.selectedOptions[0].textContent}`);
-        } catch (err) { dresMsg(`Could not load evaluations: ${err.message}`); }
-    }
-    $('dresEval').addEventListener('change', (e) => { dresEvalId = e.target.value; });
+        function stripVideoExt(name) {
+            return (name || '').trim().replace(/\.(mp4|mkv|webm|avi|mov)$/i, '');
+        }
 
-    $('dresLogin').addEventListener('click', async () => {
-        const baseUrl = $('dresUrl').value.trim(), username = $('dresUser').value.trim(), password = $('dresPass').value;
-        if (!baseUrl || !username || !password) { dresMsg('Enter URL, username and password.'); return; }
-        dresMsg('Logging in...');
-        try {
-            const res = await fetch(`${API_BASE}/api/dres/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ base_url: baseUrl, username, password }),
+        function buildAnswerSets(type) {
+            if (type === 'TRAKE') {
+                const videoId = stripVideoExt(submitVideoNameInput.value.trim() || (trakeQueueDetails[0] && trakeQueueDetails[0].video_name));
+                if (!videoId) throw new Error('Chưa có Video ID cho TraKE.');
+                const raws = ['trakeStart1','trakeStart2','trakeStart3','trakeStart4'].map(id => document.getElementById(id).value);
+                const times = raws.map(parseTimeInputToMs);
+                const filled = times.filter(t => t !== null);
+                if (filled.length < 2) throw new Error('TraKE cần ít nhất 2 mốc start (tối đa 4).');
+                if (times.some((t, i) => raws[i].trim() && t === null)) {
+                    throw new Error('Một mốc TraKE không parse được. Dùng 11:14:299, 6\'22, 06:22 hoặc ms.');
+                }
+                const sortedTimes = [...filled].sort((a, b) => a - b);
+                return [{ answers: [{ text: `TR-${videoId}-${sortedTimes.join(',')}` }] }];
+            }
+
+            const videoId = stripVideoExt(submitVideoNameInput.value);
+            const startMs = parseTimeInputToMs(submitStartTimeInput.value);
+            if (!videoId) throw new Error('Chưa có Video ID — vui lòng chọn một frame trước.');
+            if (startMs === null) throw new Error('Không đọc được Start Time — nhập theo dạng 6\'22, 06:22 hoặc số giây/ms.');
+
+            if (type === 'QA') {
+                const answer = vqaInputVal.value.trim();
+                return [{ answers: [{ text: `QA-${answer}-${videoId}-${startMs}` }] }];
+            }
+            return [{ answers: [{ mediaItemName: videoId, start: startMs, end: startMs }] }];
+        }
+
+        function parseReloadInfo(type, answerSets) {
+            try {
+                const ans = answerSets[0].answers[0];
+                if (type === 'TRAKE') {
+                    const m = ans.text.match(/^TR-(.+)-([\d,]+)$/);
+                    if (!m) return { summary: ans.text, reload: null };
+                    const videoId = m[1];
+                    const frames = m[2].split(',').map(Number);
+                    return { summary: `🔗 ${videoId} — [${frames.join(', ')}]`, reload: { videoId, frames } };
+                }
+                if (type === 'QA') {
+                    const m = ans.text.match(/^QA-(.+)-([^-]+)-(\d+)$/);
+                    if (!m) return { summary: ans.text, reload: null };
+                    const [, answer, videoId, ms] = m;
+                    return { summary: `❓ ${answer} — ${videoId} (${ms} ms)`, reload: { videoId, startMs: Number(ms), answer } };
+                }
+                return { summary: `📼 ${ans.mediaItemName} (${ans.start} ms)`, reload: { videoId: ans.mediaItemName, startMs: ans.start } };
+            } catch {
+                return { summary: '(không đọc được)', reload: null };
+            }
+        }
+
+        const DRES_HISTORY_KEY = 'dres_submit_history_v1';
+        function loadDresHistory() {
+            try { return JSON.parse(localStorage.getItem(DRES_HISTORY_KEY) || '[]'); }
+            catch { return []; }
+        }
+        function saveDresHistoryToStorage() {
+            try { localStorage.setItem(DRES_HISTORY_KEY, JSON.stringify(dresHistory)); }
+            catch {}
+        }
+        let dresHistory = loadDresHistory();
+
+        function renderDresHistory() {
+            const total = dresHistory.length;
+            const correct = dresHistory.filter(h => h.result === 'CORRECT').length;
+            const wrong = dresHistory.filter(h => h.result === 'WRONG').length;
+            const acc = total ? Math.round((correct / total) * 100) : 0;
+            document.getElementById('dresHistTotal').textContent = total;
+            document.getElementById('dresHistCorrect').textContent = correct;
+            document.getElementById('dresHistWrong').textContent = wrong;
+            document.getElementById('dresHistAccuracy').textContent = acc + '%';
+
+            const tbody = document.getElementById('dresHistTableBody');
+            if (!total) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b; padding:10px;">Chưa có lượt nộp nào.</td></tr>';
+                return;
+            }
+            const resultStyle = {
+                CORRECT:       { color: '#4ade80', label: '✓ CORRECT' },
+                WRONG:         { color: '#f87171', label: '✗ WRONG' },
+                INDETERMINATE: { color: '#facc15', label: '● INDET' },
+                UNKNOWN:       { color: '#94a3b8', label: '✓ Đã gửi' },
+                ERROR:         { color: '#f87171', label: '⚠ LỖI' },
+            };
+            tbody.innerHTML = '';
+            dresHistory.forEach((h, idx) => {
+                const st = resultStyle[h.result] || { color: '#94a3b8', label: h.result };
+                const tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #1e293b';
+                tr.innerHTML = `
+                    <td style="padding:5px 6px; color:#64748b;">#${total - idx}</td>
+                    <td style="padding:5px 6px; color:#94a3b8; white-space:nowrap;">${h.time}</td>
+                    <td style="padding:5px 6px;"><span style="background:#334155;color:#93c5fd;padding:1px 6px;border-radius:8px;font-size:0.66rem;">${h.format}</span></td>
+                    <td style="padding:5px 6px; color:#e2e8f0;">${h.summary}</td>
+                    <td style="padding:5px 6px; color:${st.color}; font-weight:bold; white-space:nowrap;">${st.label}</td>
+                    <td style="padding:5px 6px; color:#64748b; white-space:nowrap;">${h.latencyMs != null ? h.latencyMs + 'ms' : '-'}</td>
+                    <td style="padding:5px 6px;"><button data-idx="${idx}" class="dres-hist-reload-btn" style="background:#1e293b;border:1px solid #334155;color:#93c5fd;border-radius:4px;padding:2px 6px;font-size:0.66rem;cursor:pointer;">↺</button></td>`;
+                tbody.appendChild(tr);
             });
-            const data = await res.json();
-            if (!res.ok || !data.sessionId) throw new Error(data.description || 'Login failed.');
-            dresSession = data.sessionId;
-            try { localStorage.setItem('dres_username', username); sessionStorage.setItem('dres_session', dresSession); } catch { /* ignore */ }
-            $('dresPass').value = '';
-            await loadEvaluations();
-        } catch (err) { dresMsg(err.message); }
-    });
-
-    if (dresSession) loadEvaluations();
-
-    function buildAnswerSets() {
-        if (!picked.length) throw new Error('Pick at least one frame first.');
-        const video = stripExt(picked[0].video_name);
-        if (picked.some((p) => stripExt(p.video_name) !== video)) throw new Error('All picked frames must be from the same video.');
-        const ms = picked.map((p) => Math.round((Number(p.pts_time) || 0) * 1000));
-        const qa = $('qaAnswer').value.trim();
-
-        if (picked.length === 1) {
-            if (qa) return { type: 'QA', sets: [{ answers: [{ text: `QA-${qa}-${video}-${ms[0]}` }] }] };
-            return { type: 'KIS', sets: [{ answers: [{ mediaItemName: video, start: ms[0], end: ms[0] }] }] };
-        }
-        if (qa) throw new Error('A QA answer needs exactly one frame.');
-        const sorted = [...ms].sort((a, b) => a - b);
-        return { type: 'TRAKE', sets: [{ answers: [{ text: `TR-${video}-${sorted.join(',')}` }] }] };
-    }
-
-    $('submitBtn').addEventListener('click', async () => {
-        if (!dresSession || !dresEvalId) {
-            setSubmitMsg('Log in to DRES first (DRES button).', 'bad');
-            return;
-        }
-        let built;
-        try { built = buildAnswerSets(); } catch (err) { setSubmitMsg(err.message, 'bad'); return; }
-
-        setSubmitMsg(`Submitting ${built.type}...`);
-        try {
-            const res = await fetch(`${API_BASE}/api/dres/submit`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    base_url: $('dresUrl').value.trim(),
-                    session: dresSession,
-                    evaluation_id: dresEvalId,
-                    answer_sets: built.sets,
-                }),
+            tbody.querySelectorAll('.dres-hist-reload-btn').forEach(btn => {
+                btn.addEventListener('click', () => reloadDresHistoryEntry(parseInt(btn.dataset.idx, 10)));
             });
-            const data = await res.json().catch(() => ({}));
-            const verdict = String(data.submission || data.status || data.verdict || '').toUpperCase();
+        }
 
-            if (res.status === 401) setSubmitMsg('Session expired. Log in to DRES again.', 'bad');
-            else if (res.status === 404) setSubmitMsg('Evaluation not found. Check the DRES login.', 'bad');
-            else if (res.status === 412) setSubmitMsg('Rejected: duplicate submission or the task has ended.', 'bad');
-            else if (res.ok && verdict.includes('WRONG')) setSubmitMsg(`${built.type}: WRONG.`, 'bad');
-            else if (res.ok && (verdict.includes('INDETERMINATE') || verdict.includes('UNDECIDABLE'))) setSubmitMsg(`${built.type}: judges will review it.`);
-            else if (res.ok && verdict.includes('CORRECT')) setSubmitMsg(`${built.type}: CORRECT.`, 'good');
-            else if (res.ok) setSubmitMsg(`${built.type} sent (HTTP ${res.status}). No verdict returned.`, 'good');
-            else setSubmitMsg(`Error ${res.status}: ${data.description || 'submission failed'}`, 'bad');
+        function addDresHistoryEntry(entry) {
+            dresHistory.unshift(entry);
+            saveDresHistoryToStorage();
+            renderDresHistory();
+        }
 
-            if (res.ok) { picked = []; $('qaAnswer').value = ''; renderPicked(); }
-        } catch (err) { setSubmitMsg(`Could not send: ${err.message}`, 'bad'); }
-    });
+        function reloadDresHistoryEntry(idx) {
+            const h = dresHistory[idx];
+            if (!h || !h.reload) { alert('Lượt nộp này không có đủ dữ liệu để nạp lại.'); return; }
+            const r = h.reload;
+            const radio = document.getElementById(
+                h.format === 'TRAKE' ? 'submitTypeTRAKE' : (h.format === 'QA' ? 'submitTypeQA' : 'submitTypeKIS')
+            );
+            radio.checked = true;
+            radio.dispatchEvent(new Event('change'));
+            if (h.format === 'TRAKE') {
+                submitVideoNameInput.value = r.videoId || '';
+                const slots = ['trakeStart1', 'trakeStart2', 'trakeStart3', 'trakeStart4'];
+                slots.forEach((id, i) => { document.getElementById(id).value = (r.frames && r.frames[i] != null) ? r.frames[i] : ''; });
+            } else {
+                submitVideoNameInput.value = r.videoId || '';
+                submitStartTimeInput.value = (r.startMs != null) ? String(r.startMs) : '';
+                if (h.format === 'QA') vqaInputVal.value = r.answer || '';
+            }
+            dresSubmitStatus.textContent = `↺ Đã nạp lại lượt nộp #${dresHistory.length - idx}.`;
+        }
 
-    // ---------- start ----------
-    renderPicked();
-    loadRandom();
-})();
-</script>
+        document.getElementById('dresHistExportJsonBtn').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(dresHistory, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `dres_submit_history_${Date.now()}.json`;
+            a.click();
+        });
+        document.getElementById('dresHistExportCsvBtn').addEventListener('click', () => {
+            const header = ['#', 'thoi_gian', 'format', 'tom_tat', 'ket_qua', 'do_tre_ms'];
+            const rows = dresHistory.map((h, idx) => [
+                dresHistory.length - idx, h.time, h.format,
+                '"' + (h.summary || '').replace(/"/g, '""') + '"',
+                h.result, h.latencyMs ?? '',
+            ]);
+            const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `dres_submit_history_${Date.now()}.csv`;
+            a.click();
+        });
+        document.getElementById('dresHistClearBtn').addEventListener('click', () => {
+            if (!confirm('Xóa toàn bộ lịch sử nộp bài lưu trên trình duyệt này?')) return;
+            dresHistory = [];
+            saveDresHistoryToStorage();
+            renderDresHistory();
+        });
+        renderDresHistory();
+
+        submitDresBtn.addEventListener('click', async () => {
+            if (!dresSessionId || !dresEvaluationId) {
+                dresSubmitStatus.textContent = '⚠️ Vui lòng đăng nhập DRES và chọn evaluation trước.';
+                return;
+            }
+            const type = resolveSubmissionType();
+            let answerSets;
+            try {
+                answerSets = buildAnswerSets(type);
+            } catch (err) {
+                dresSubmitStatus.textContent = `⚠️ ${err.message}`;
+                return;
+            }
+            const { summary, reload } = parseReloadInfo(type, answerSets);
+            const nowLabel = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+
+            dresSubmitStatus.textContent = `⏳ Đang nộp bài (${type})...`;
+            const _t0 = performance.now();
+            try {
+                const res  = await fetch(`${API_BASE}/api/dres/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        base_url: dresBaseUrlInput.value.trim(),
+                        session: dresSessionId,
+                        evaluation_id: dresEvaluationId,
+                        answer_sets: answerSets,
+                    }),
+                });
+                const latencyMs = Math.round(performance.now() - _t0);
+                const data = await res.json();
+
+                const verdictRaw = (data.submission || data.status || data.verdict || '').toString().toUpperCase();
+                let resultCode = 'UNKNOWN';
+
+                if (res.status === 401) {
+                    dresSubmitStatus.textContent = '⚠️ Session ID hết hạn (401) — vui lòng đăng nhập lại DRES.';
+                    resultCode = 'ERROR';
+                } else if (res.status === 404) {
+                    dresSubmitStatus.textContent = '⚠️ Sai Evaluation ID (404).';
+                    resultCode = 'ERROR';
+                } else if (res.status === 412) {
+                    dresSubmitStatus.textContent = '⚠️ Bị từ chối (412) — nộp trùng kết quả hoặc task hết giờ.';
+                    resultCode = 'ERROR';
+                } else if (res.ok && verdictRaw.includes('WRONG')) {
+                    dresSubmitStatus.textContent = '❌ SAI (WRONG) — bị trừ điểm phạt.';
+                    resultCode = 'WRONG';
+                } else if (res.ok && (verdictRaw.includes('INDETERMINATE') || verdictRaw.includes('UNDECIDABLE'))) {
+                    dresSubmitStatus.textContent = '🟡 Đang thẩm định (INDETERMINATE).';
+                    resultCode = 'INDETERMINATE';
+                } else if (res.ok && verdictRaw.includes('CORRECT')) {
+                    dresSubmitStatus.textContent = '✅ CHÍNH XÁC (CORRECT) — điểm đã ghi nhận.';
+                    resultCode = 'CORRECT';
+                } else if (res.ok) {
+                    dresSubmitStatus.textContent = `✅ Đã gửi lên DRES (${type}) — HTTP ${res.status}.`;
+                    resultCode = 'UNKNOWN';
+                } else {
+                    dresSubmitStatus.textContent = `❌ Lỗi (${res.status}): ${data.description || JSON.stringify(data)}`;
+                    resultCode = 'ERROR';
+                }
+
+                addDresHistoryEntry({
+                    time: nowLabel, format: type, summary, result: resultCode,
+                    latencyMs, reload, httpStatus: res.status,
+                });
+
+                if (res.ok && type === 'TRAKE') {
+                    trakeSelectedFrames = [];
+                    trakeQueueDetails = [];
+                    renderTrakeQueuePanel();
+                    document.querySelectorAll('.image-card').forEach(c => c.classList.remove('trake-locked'));
+                }
+            } catch (err) {
+                dresSubmitStatus.textContent = `❌ Không gửi được: ${err.message}`;
+                addDresHistoryEntry({
+                    time: nowLabel, format: type, summary, result: 'ERROR',
+                    latencyMs: null, reload, httpStatus: null,
+                });
+            }
+        });
+
+        searchBtn.addEventListener('click', performSearch);
+        queryInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') performSearch(); });
+
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') return;
+            const cards = resultGallery.children;
+            if (cards.length === 0) return;
+            let currentIndex = -1;
+            for (let i = 0; i < cards.length; i++) {
+                if (cards[i].classList.contains('selected')) { currentIndex = i; break; }
+            }
+            const COLS = 4;
+            let targetIndex = -1;
+            if (e.key === 'ArrowRight')      targetIndex = currentIndex + 1;
+            else if (e.key === 'ArrowLeft')  targetIndex = currentIndex - 1;
+            else if (e.key === 'ArrowDown')  targetIndex = currentIndex + COLS;
+            else if (e.key === 'ArrowUp')    targetIndex = currentIndex - COLS;
+            if (targetIndex >= 0 && targetIndex < cards.length) {
+                e.preventDefault();
+                cards[targetIndex].click();
+                cards[targetIndex].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            }
+        });
+
+        document.getElementById('findSimilarBtn').addEventListener('click', async () => {
+            const path = currentSelectedFrameData?.image_path || document.getElementById('metaPath').textContent.trim();
+            if (!path || path === '---') {
+                alert('Chọn một keyframe trong Inspector trước khi Find Similar.');
+                return;
+            }
+            const fp = getFusionParams();
+            statusBar.textContent = '⏳ Find Similar (Image-to-Image Fusion)...';
+            try {
+                const vf = getVideoFilter();
+                const res = await fetch(`${API_BASE}/api/search/similar?image_path=${encodeURIComponent(path)}&top_k=50&video_filter=${encodeURIComponent(vf)}&fusion_method=${encodeURIComponent(fp.fusion_method)}&w_pe=${fp.w_pe}`);
+                const data = await res.json();
+                if (data.results?.length) {
+                    renderGallery(data.results);
+                    statusBar.textContent = `🔎 Find Similar: ${data.results.length} frame gần giống`;
+                } else {
+                    alert(data.error || 'Không tìm thấy ảnh tương tự.');
+                }
+            } catch {
+                alert('❌ Lỗi Find Similar.');
+            }
+        });
+
+        vqaInputVal.addEventListener('input', updateSubmitTypeBadge);
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUIState();
+            refreshBackendStatus();
+            loadRandomKeyframes();
+        });
+    </script>
 </body>
 </html>

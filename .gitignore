@@ -9,10 +9,16 @@ indexes/
 qdrant-x86_64-pc-windows-msvc/
 _thumb_cache/
 VideoWavelet/
+search_db/
+mongodb_data/
+mongodb-win32*/
 *.pkl
 *.faiss
+*.index
 *.npy
 *.mmap
+*.sqlite
+*.sqlite-*
 *.bin
 *.zip
 *secret*
